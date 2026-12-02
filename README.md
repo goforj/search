@@ -13,16 +13,16 @@
   <a href="https://github.com/goforj/search/actions/workflows/security.yml"><img src="https://github.com/goforj/search/actions/workflows/security.yml/badge.svg" alt="Security"></a>
   <a href="https://go.dev"><img src="https://img.shields.io/badge/go-1.24%2B-blue?logo=go" alt="Go 1.24 or newer"></a>
   <a href="https://codecov.io/gh/goforj/search"><img src="https://codecov.io/gh/goforj/search/graph/badge.svg" alt="Coverage"></a>
-  <a href="https://github.com/goforj/search/tags"><img src="docs/assets/status.svg" alt="Version v0.1.1"></a>
+  <!-- goforj:release-badges:start -->
+<a href="https://github.com/goforj/search/tags"><img src="docs/assets/status.svg" alt="Version v0.1.1"></a>
+  <a href="https://github.com/goforj/search/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fgoforj%2Fsearch%2Frelease-badges%2Frelease.json&amp;query=%24.count&amp;label=releases&amp;color=blue" alt="Published GitHub release count"></a>
+<!-- goforj:release-badges:end -->
 <!-- test-count:embed:start -->
 <img src="docs/assets/badges/unit-tests.svg" alt="Executed unit tests, including subtests">
   <img src="docs/assets/badges/integration-tests.svg" alt="Executed integration tests, including subtests">
   <a href="docs/coverage.json"><img src="docs/assets/badges/coverage.svg" alt="Merged statement coverage"></a>
 <!-- test-count:embed:end -->
-<!-- goforj:release-badges:start -->
-  <a href="https://github.com/goforj/search/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fgoforj%2Fsearch%2Frelease-badges%2Frelease.json&amp;query=%24.count&amp;label=releases&amp;color=blue" alt="Published GitHub release count"></a>
-  <a href="https://github.com/goforj/search/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fgoforj%2Fsearch%2Frelease-badges%2Frelease.json&amp;query=%24.display&amp;label=latest&amp;color=blue" alt="Latest published release or module tag"></a>
-<!-- goforj:release-badges:end -->
+
 </p>
 
 <!-- goforj:navigation:start -->
