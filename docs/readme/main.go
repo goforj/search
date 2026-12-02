@@ -114,7 +114,7 @@ func quickStartMarkdown(examples []gen.Example) (string, error) {
 				return "", fmt.Errorf("format quickstart: %w", err)
 			}
 			program := string(formatted)
-			return "## Quick Start\n\nGo 1.25+, with no external service required.\n\n```sh\ngit clone https://github.com/goforj/search.git\ncd search\ngo run ./examples/quickstart\n```\n\n```go\n" + program + "```\n", nil
+			return "## Quick Start\n\nIndex and search typed documents with an embedded Bleve index:\n\n```go\n" + program + "```\n", nil
 		}
 	}
 	return "", fmt.Errorf("missing executable quickstart example")
