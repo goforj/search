@@ -25,9 +25,14 @@
 <!-- goforj:release-badges:end -->
 </p>
 
+<!-- goforj:navigation:start -->
 <p align="center">
-  <a href="#features">Features</a> · <a href="#quick-start">Quick Start</a> · <a href="#drivers">Drivers</a> · <a href="#installation">Installation</a> · <a href="#performance">Performance</a> · <a href="#runnable-examples">Examples</a> · <a href="#api-index">API</a>
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#drivers">Drivers</a> ·
+  <a href="#performance">Performance</a> ·
+  <a href="#api-index">API</a>
 </p>
+<!-- goforj:navigation:end -->
 
 ## Features
 
