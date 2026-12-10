@@ -4,8 +4,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/driverutil"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/driverutil"
 )
 
 // compileFilter distributes negation to leaves and explicitly includes absent values in complements.

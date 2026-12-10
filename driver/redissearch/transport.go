@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/goforj/search"
+	"goforj.dev/search"
 )
 
 // maxResponseBytes bounds all aggregate RESP allocations before backend data reaches application memory.

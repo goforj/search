@@ -18,15 +18,15 @@ import (
 	"time"
 
 	"github.com/docker/go-connections/nat"
-	"github.com/goforj/search"
-	"github.com/goforj/search/driver/blevesearch"
-	"github.com/goforj/search/driver/elasticsearch"
-	"github.com/goforj/search/driver/meilisearch"
-	"github.com/goforj/search/driver/opensearch"
-	"github.com/goforj/search/driver/typesensesearch"
-	"github.com/goforj/search/searchtest"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/wait"
+	"goforj.dev/search"
+	"goforj.dev/search/driver/blevesearch"
+	"goforj.dev/search/driver/elasticsearch"
+	"goforj.dev/search/driver/meilisearch"
+	"goforj.dev/search/driver/opensearch"
+	"goforj.dev/search/driver/typesensesearch"
+	"goforj.dev/search/searchtest"
 )
 
 // testAPIKey is a public, disposable fixture credential used only in isolated containers.

@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/searchfake"
+	"goforj.dev/search"
+	"goforj.dev/search/searchfake"
 )
 
 // minimalDefinition keeps API tests independent of any backend implementation.

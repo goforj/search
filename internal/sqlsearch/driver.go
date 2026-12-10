@@ -11,8 +11,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/driverutil"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/driverutil"
 )
 
 // Driver keeps caller-owned SQL connections separate from search lifecycle state.

@@ -5,8 +5,8 @@ import (
 	"encoding/hex"
 	"strings"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/driverutil"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/driverutil"
 )
 
 // fieldKey bounds identifiers below both SQL engines' limits independently of logical name length.

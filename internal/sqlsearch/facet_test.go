@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goforj/search"
+	"goforj.dev/search"
 )
 
 // TestFacetProjection keeps scalar grouping independent of the membership table and preserves bound limits.

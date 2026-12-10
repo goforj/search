@@ -47,7 +47,7 @@ func TestExamples(t *testing.T) {
 			}
 			coverage := os.Getenv("SEARCH_EXAMPLE_COVERAGE_DIR")
 			if coverage != "" {
-				args = append(args, "-cover", "-coverpkg=github.com/goforj/search/...")
+				args = append(args, "-cover", "-coverpkg=goforj.dev/search/...")
 			}
 			args = append(args, "./"+filepath.Dir(filename))
 			cmd := exec.CommandContext(ctx, "go", args...)

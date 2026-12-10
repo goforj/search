@@ -4,8 +4,8 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/goforj/search"
-	"github.com/goforj/search/driver/blevesearch"
+	"goforj.dev/search"
+	"goforj.dev/search/driver/blevesearch"
 )
 
 // main demonstrates count facets before pagination.

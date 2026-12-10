@@ -1,8 +1,8 @@
 package opensearch
 
 import (
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/driverutil"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/driverutil"
 )
 
 // nativeValue keeps integer comparisons numeric while encoding exact keyword and Boolean values safely.

@@ -4,8 +4,8 @@ package postgressearch
 import (
 	"context"
 	"database/sql"
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/sqlsearch"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/sqlsearch"
 )
 
 // Config uses an application-owned pool and an optional lowercase ASCII table namespace.

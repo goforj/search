@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/goforj/search"
+	"goforj.dev/search"
 )
 
 // TestAsyncObserverBoundedFIFO proves capacity, nonblocking admission, ordered delivery, and shutdown behavior.

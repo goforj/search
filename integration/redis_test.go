@@ -7,9 +7,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/goforj/search"
-	"github.com/goforj/search/driver/redissearch"
-	"github.com/goforj/search/searchtest"
+	"goforj.dev/search"
+	"goforj.dev/search/driver/redissearch"
+	"goforj.dev/search/searchtest"
 	"io"
 
 	"github.com/testcontainers/testcontainers-go/exec"

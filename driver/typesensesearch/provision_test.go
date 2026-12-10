@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/goforj/search"
+	"goforj.dev/search"
 	"net/http"
 	"testing"
 )

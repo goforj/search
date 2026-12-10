@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/driverutil"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/driverutil"
 )
 
 // MaxKeywordBytes keeps the physical hexadecimal term below Lucene's term-byte limit.

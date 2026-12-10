@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/driverutil"
-	"github.com/goforj/search/searchtest"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/driverutil"
+	"goforj.dev/search/searchtest"
 )
 
 // fixtureDriver isolates protocol failures after explicit construction, alongside the independent real-cluster suite.

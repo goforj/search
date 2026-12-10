@@ -7,7 +7,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/goforj/search"
+	"goforj.dev/search"
 )
 
 // Ledger bounds process-local terminal evidence to the most recent 4096 receipts.

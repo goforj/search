@@ -4,11 +4,11 @@ package main
 import (
 	"fmt"
 
-	"github.com/goforj/search/driver/elasticsearch"
-	"github.com/goforj/search/driver/meilisearch"
-	"github.com/goforj/search/driver/opensearch"
-	"github.com/goforj/search/driver/redissearch"
-	"github.com/goforj/search/driver/typesensesearch"
+	"goforj.dev/search/driver/elasticsearch"
+	"goforj.dev/search/driver/meilisearch"
+	"goforj.dev/search/driver/opensearch"
+	"goforj.dev/search/driver/redissearch"
+	"goforj.dev/search/driver/typesensesearch"
 )
 
 // main demonstrates lazy client construction without opening a connection.

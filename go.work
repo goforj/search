@@ -8,6 +8,6 @@ use (
 	./integration
 )
 
-replace github.com/goforj/search v0.1.1 => .
+replace goforj.dev/search v0.2.0 => .
 
-replace github.com/goforj/search/driver/blevesearch v0.1.1 => ./driver/blevesearch
+replace goforj.dev/search/driver/blevesearch v0.2.0 => ./driver/blevesearch

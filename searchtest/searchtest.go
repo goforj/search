@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/search"
+	"goforj.dev/search"
 )
 
 // Provision creates an isolated, provisioned index and an idempotent cleanup callback.

@@ -44,7 +44,7 @@ func Root() (string, error) {
 	}
 	for {
 		data, err := os.ReadFile(filepath.Join(dir, "go.mod"))
-		if err == nil && strings.HasPrefix(string(data), "module github.com/goforj/search\n") {
+		if err == nil && strings.HasPrefix(string(data), "module goforj.dev/search\n") {
 			return dir, nil
 		}
 		parent := filepath.Dir(dir)
@@ -90,7 +90,7 @@ func Symbols(root string) ([]Symbol, error) {
 						return fmt.Errorf("missing @group: %s.%s", pkg.Name, name)
 					}
 					description := strings.TrimSpace(strings.Split(text, "\n")[0])
-					path := "github.com/goforj/search"
+					path := "goforj.dev/search"
 					if target != "." {
 						path += "/" + target
 					}

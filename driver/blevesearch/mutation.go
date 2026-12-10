@@ -3,8 +3,8 @@ package blevesearch
 import (
 	"context"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/driverutil"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/driverutil"
 )
 
 // Upsert commits complete replacement data synchronously.

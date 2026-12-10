@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/goforj/search"
+	"goforj.dev/search"
 )
 
 // MaxRequestTimeout keeps the client deadline below the service driver's validated native cutoff.

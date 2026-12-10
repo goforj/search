@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/goforj/search/docs/bench"
-	"github.com/goforj/search/docs/gen"
+	"goforj.dev/search/docs/bench"
+	"goforj.dev/search/docs/gen"
 )
 
 // main makes malformed or incomparable measurement evidence a generation failure.

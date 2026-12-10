@@ -1,7 +1,7 @@
 package typesensesearch
 
 import (
-	"github.com/goforj/search"
+	"goforj.dev/search"
 	"testing"
 )
 

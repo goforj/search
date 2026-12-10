@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/driverutil"
-	"github.com/goforj/search/searchtest"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/driverutil"
+	"goforj.dev/search/searchtest"
 )
 
 // writeReply produces native RESP frames, preserving malformed payload tests above the transport parser.

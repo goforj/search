@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/goforj/search"
+	"goforj.dev/search"
 )
 
 // ddl makes physical encodings explicit so database collation never changes portable ordering.

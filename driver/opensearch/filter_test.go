@@ -2,7 +2,7 @@ package opensearch
 
 import (
 	"encoding/json"
-	"github.com/goforj/search"
+	"goforj.dev/search"
 	"testing"
 )
 

@@ -5,8 +5,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/searchfake"
+	"goforj.dev/search"
+	"goforj.dev/search/searchfake"
 )
 
 // main demonstrates application testing with an explicitly scripted backend.

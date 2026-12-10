@@ -14,7 +14,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/goforj/search/docs/gen"
+	"goforj.dev/search/docs/gen"
 )
 
 // Report is the persisted search-performance-v1 interchange record emitted by integration/performance_test.go.

@@ -6,8 +6,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/driverutil"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/driverutil"
 )
 
 // Search rejects timed-out or failed-shard responses and retains native count precision.

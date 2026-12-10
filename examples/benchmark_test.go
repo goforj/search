@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/driver/blevesearch"
+	"goforj.dev/search"
+	"goforj.dev/search/driver/blevesearch"
 )
 
 // BenchmarkEmbeddedSearch measures the complete portable query path over a fixed 1000-document corpus.

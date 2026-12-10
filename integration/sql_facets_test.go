@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/driver/postgressearch"
-	"github.com/goforj/search/driver/sqlitesearch"
+	"goforj.dev/search"
+	"goforj.dev/search/driver/postgressearch"
+	"goforj.dev/search/driver/sqlitesearch"
 )
 
 // TestSQLMixedFacets preserves typed, pre-page counts across nullable scalars, wide keywords, and repeated array terms.

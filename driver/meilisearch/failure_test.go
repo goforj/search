@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/searchtest"
+	"goforj.dev/search"
+	"goforj.dev/search/searchtest"
 )
 
 // fixtureDriver isolates protocol faults after explicit construction, without claiming real-driver conformance.

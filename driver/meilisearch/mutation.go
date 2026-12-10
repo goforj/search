@@ -7,8 +7,8 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/driverutil"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/driverutil"
 )
 
 // physical adds explicit presence and a kind discriminator to keep metadata out of searches.

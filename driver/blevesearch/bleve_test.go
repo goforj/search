@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/driver/blevesearch"
-	"github.com/goforj/search/searchtest"
+	"goforj.dev/search"
+	"goforj.dev/search/driver/blevesearch"
+	"goforj.dev/search/searchtest"
 )
 
 // TestContract exercises Bleve through the same portable fixture used by service drivers.

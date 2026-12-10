@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/goforj/search/docs/gen"
+	"goforj.dev/search/docs/gen"
 )
 
 // main reports a failed projection instead of leaving apparently successful stale documentation.

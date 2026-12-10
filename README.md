@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pkg.go.dev/github.com/goforj/search"><img src="https://pkg.go.dev/badge/github.com/goforj/search.svg" alt="Go Reference"></a>
+  <a href="https://pkg.go.dev/goforj.dev/search"><img src="https://pkg.go.dev/badge/goforj.dev/search.svg" alt="Go Reference"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
   <a href="https://github.com/goforj/search/actions/workflows/ci.yml"><img src="https://github.com/goforj/search/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/goforj/search/actions/workflows/security.yml"><img src="https://github.com/goforj/search/actions/workflows/security.yml/badge.svg" alt="Security"></a>
@@ -47,8 +47,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/driver/blevesearch"
+	"goforj.dev/search"
+	"goforj.dev/search/driver/blevesearch"
 )
 
 // Product models a catalog item; its document ID is supplied separately to Upsert.
@@ -177,31 +177,31 @@ The root package and service drivers require **Go 1.24+** and have no third-part
 Install the root package and the drivers you need:
 
 ```sh
-go get github.com/goforj/search
+go get goforj.dev/search
 
 # Bleve (embedded, Go 1.25+)
-go get github.com/goforj/search/driver/blevesearch
+go get goforj.dev/search/driver/blevesearch
 
 # Meilisearch
-go get github.com/goforj/search/driver/meilisearch
+go get goforj.dev/search/driver/meilisearch
 
 # Typesense
-go get github.com/goforj/search/driver/typesensesearch
+go get goforj.dev/search/driver/typesensesearch
 
 # OpenSearch
-go get github.com/goforj/search/driver/opensearch
+go get goforj.dev/search/driver/opensearch
 
 # Elasticsearch
-go get github.com/goforj/search/driver/elasticsearch
+go get goforj.dev/search/driver/elasticsearch
 
 # PostgreSQL FTS
-go get github.com/goforj/search/driver/postgressearch
+go get goforj.dev/search/driver/postgressearch
 
 # SQLite FTS5
-go get github.com/goforj/search/driver/sqlitesearch
+go get goforj.dev/search/driver/sqlitesearch
 
 # Redis Search
-go get github.com/goforj/search/driver/redissearch
+go get goforj.dev/search/driver/redissearch
 ```
 
 Install the drivers you need. All drivers except Bleve are packages in the root module and are included when you install `search`; their commands above are provided for convenient copying. Bleve is a separate optional module. See [module ownership and release order](docs/development.md).

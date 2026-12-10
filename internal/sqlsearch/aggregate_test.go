@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goforj/search"
+	"goforj.dev/search"
 )
 
 // TestSharedFacetStatement evaluates native matching once for aggregate consumers without staging document bodies or relevance.

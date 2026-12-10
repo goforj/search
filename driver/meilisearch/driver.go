@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/driverutil"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/driverutil"
 )
 
 // MaxFacetValues bounds the distinct terms collected per requested facet before portable count-and-value ordering.

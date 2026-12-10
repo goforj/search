@@ -15,9 +15,9 @@ module_temp="$(mktemp -d "${TMPDIR:-/tmp}/search-tidy.XXXXXX")"
 trap 'rm -rf "$module_temp"' EXIT
 cp driver/blevesearch/go.mod "$module_temp/module.mod"
 if [[ -f driver/blevesearch/go.sum ]]; then cp driver/blevesearch/go.sum "$module_temp/module.sum"; fi
-GOWORK=off go -C driver/blevesearch mod edit -modfile="$module_temp/module.mod" -replace="github.com/goforj/search=$repo_root"
+GOWORK=off go -C driver/blevesearch mod edit -modfile="$module_temp/module.mod" -replace="goforj.dev/search=$repo_root"
 GOWORK=off go -C driver/blevesearch mod tidy -modfile="$module_temp/module.mod"
-GOWORK=off go -C driver/blevesearch mod edit -modfile="$module_temp/module.mod" -dropreplace=github.com/goforj/search
+GOWORK=off go -C driver/blevesearch mod edit -modfile="$module_temp/module.mod" -dropreplace=goforj.dev/search
 if [[ "$check" == --check ]]; then
   diff -u driver/blevesearch/go.mod "$module_temp/module.mod"
   diff -u driver/blevesearch/go.sum "$module_temp/module.sum"

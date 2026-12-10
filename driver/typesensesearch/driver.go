@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/driverutil"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/driverutil"
 )
 
 // Config supplies server-owned credentials and an optional physical namespace.
