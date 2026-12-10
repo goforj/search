@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/driverutil"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/driverutil"
 )
 
 // compileFilter emits only encoded field names and JSON-quoted scalars, pushing negation to leaves.

@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/search"
+	"goforj.dev/search"
 )
 
 // TestRESPBounds rejects malformed framing and oversized or deeply nested allocation requests.

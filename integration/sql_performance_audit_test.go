@@ -19,11 +19,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/driver/postgressearch"
-	"github.com/goforj/search/driver/sqlitesearch"
 	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/mattn/go-sqlite3"
+	"goforj.dev/search"
+	"goforj.dev/search/driver/postgressearch"
+	"goforj.dev/search/driver/sqlitesearch"
 )
 
 // sqlAuditStatement preserves the actual SQL and bound values emitted by the production driver.

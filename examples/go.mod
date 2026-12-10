@@ -1,10 +1,10 @@
-module github.com/goforj/search/examples
+module goforj.dev/search/examples
 
 go 1.25.0
 
 require (
-	github.com/goforj/search v0.1.1
-	github.com/goforj/search/driver/blevesearch v0.1.1
+	goforj.dev/search v0.2.0
+	goforj.dev/search/driver/blevesearch v0.2.0
 )
 
 require (
@@ -38,6 +38,6 @@ require (
 	google.golang.org/protobuf v1.36.6 // indirect
 )
 
-replace github.com/goforj/search => ..
+replace goforj.dev/search => ..
 
-replace github.com/goforj/search/driver/blevesearch => ../driver/blevesearch
+replace goforj.dev/search/driver/blevesearch => ../driver/blevesearch

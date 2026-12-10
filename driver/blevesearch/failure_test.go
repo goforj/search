@@ -9,8 +9,8 @@ import (
 
 	"github.com/blevesearch/bleve/v2"
 	blevesearch "github.com/blevesearch/bleve/v2/search"
-	"github.com/goforj/search"
-	"github.com/goforj/search/searchtest"
+	"goforj.dev/search"
+	"goforj.dev/search/searchtest"
 )
 
 // embeddedIndex permits overriding the native Index method without shadowing an embedded field.

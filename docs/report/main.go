@@ -12,8 +12,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/goforj/search/docs/gen"
-	"github.com/goforj/search/searchtest"
+	"goforj.dev/search/docs/gen"
+	"goforj.dev/search/searchtest"
 )
 
 // testEvent is the stable subset of go test -json consumed by documentation generation.
@@ -221,7 +221,7 @@ func recordCoverage(root string, profiles []string, unitOnly bool) error {
 		scanner := bufio.NewScanner(file)
 		for scanner.Scan() {
 			fields := strings.Fields(scanner.Text())
-			if len(fields) != 3 || !strings.HasPrefix(fields[0], "github.com/goforj/search/") {
+			if len(fields) != 3 || !strings.HasPrefix(fields[0], "goforj.dev/search/") {
 				continue
 			}
 			if strings.Contains(fields[0], "/docs/") || strings.Contains(fields[0], "/examples/") || strings.Contains(fields[0], "/integration/") {

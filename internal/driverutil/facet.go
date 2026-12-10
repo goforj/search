@@ -1,7 +1,7 @@
 package driverutil
 
 import (
-	"github.com/goforj/search"
+	"goforj.dev/search"
 	"sort"
 )
 

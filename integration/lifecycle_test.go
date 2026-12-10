@@ -17,13 +17,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/driver/elasticsearch"
-	"github.com/goforj/search/driver/meilisearch"
-	"github.com/goforj/search/driver/opensearch"
-	"github.com/goforj/search/driver/typesensesearch"
-	"github.com/goforj/search/internal/driverutil"
-	"github.com/goforj/search/searchtest"
+	"goforj.dev/search"
+	"goforj.dev/search/driver/elasticsearch"
+	"goforj.dev/search/driver/meilisearch"
+	"goforj.dev/search/driver/opensearch"
+	"goforj.dev/search/driver/typesensesearch"
+	"goforj.dev/search/internal/driverutil"
+	"goforj.dev/search/searchtest"
 )
 
 // administeredBackend is the consumer-owned lifecycle contract for isolated integration fixtures.

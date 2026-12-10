@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/searchfake"
+	"goforj.dev/search"
+	"goforj.dev/search/searchfake"
 )
 
 // uncertainBackend simulates accepted work whose acknowledgement was interrupted.

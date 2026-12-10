@@ -1,7 +1,7 @@
 package meilisearch
 
 import (
-	"github.com/goforj/search"
+	"goforj.dev/search"
 	"testing"
 )
 

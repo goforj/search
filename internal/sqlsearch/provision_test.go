@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goforj/search"
+	"goforj.dev/search"
 )
 
 // TestScalarIndexes keeps wide keywords out of PostgreSQL B-tree tuples while indexing bounded scalar ranges.

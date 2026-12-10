@@ -4,8 +4,8 @@ The v0.1.0 release comprises the root module and the optional Bleve module, each
 
 | Module | Release tag | Minimum Go |
 | --- | --- | --- |
-| `github.com/goforj/search` | v0.1.0 | 1.24 |
-| `github.com/goforj/search/driver/blevesearch` | driver/blevesearch/v0.1.0 | 1.25 |
+| `goforj.dev/search` | v0.1.0 | 1.24 |
+| `goforj.dev/search/driver/blevesearch` | driver/blevesearch/v0.1.0 | 1.25 |
 
 The embedded module's root requirement, tooling requirements, and workspace replacements are aligned to v0.1.0. Published modules contain no local replacements. The docs, examples, and integration modules retain their development replacements and are excluded from publication.
 

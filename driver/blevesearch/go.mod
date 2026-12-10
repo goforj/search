@@ -1,11 +1,11 @@
-module github.com/goforj/search/driver/blevesearch
+module goforj.dev/search/driver/blevesearch
 
 go 1.25.0
 
 require (
 	github.com/blevesearch/bleve/v2 v2.6.3
-	github.com/goforj/search v0.1.1
 	github.com/gofrs/flock v0.12.1
+	goforj.dev/search v0.2.0
 )
 
 require (

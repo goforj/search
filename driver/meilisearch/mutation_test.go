@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/goforj/search"
+	"goforj.dev/search"
 	"net/http"
 	"strings"
 	"testing"

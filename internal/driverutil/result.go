@@ -1,6 +1,6 @@
 package driverutil
 
-import "github.com/goforj/search"
+import "goforj.dev/search"
 
 // EmptyResult preserves every requested facet when literal text compiles to no searchable tokens.
 func EmptyResult(query search.Query) search.Result {

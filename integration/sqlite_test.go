@@ -4,9 +4,9 @@ package integration
 
 import (
 	"context"
-	"github.com/goforj/search"
-	"github.com/goforj/search/driver/sqlitesearch"
-	"github.com/goforj/search/searchtest"
+	"goforj.dev/search"
+	"goforj.dev/search/driver/sqlitesearch"
+	"goforj.dev/search/searchtest"
 	"testing"
 )
 

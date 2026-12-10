@@ -8,8 +8,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/driverutil"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/driverutil"
 )
 
 // nativeSearchCutoff exceeds every admitted HTTP deadline because Meilisearch 1.17 omits degradation from its wire response.

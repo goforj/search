@@ -1,18 +1,18 @@
 {
   "total_percent": 100,
   "packages": {
-    "github.com/goforj/search": 100,
-    "github.com/goforj/search/driver/blevesearch": 100,
-    "github.com/goforj/search/driver/elasticsearch": 100,
-    "github.com/goforj/search/driver/meilisearch": 100,
-    "github.com/goforj/search/driver/opensearch": 100,
-    "github.com/goforj/search/driver/postgressearch": 100,
-    "github.com/goforj/search/driver/redissearch": 100,
-    "github.com/goforj/search/driver/sqlitesearch": 100,
-    "github.com/goforj/search/driver/typesensesearch": 100,
-    "github.com/goforj/search/internal/driverutil": 100,
-    "github.com/goforj/search/internal/sqlsearch": 100,
-    "github.com/goforj/search/searchfake": 100,
-    "github.com/goforj/search/searchtest": 100
+    "goforj.dev/search": 100,
+    "goforj.dev/search/driver/blevesearch": 100,
+    "goforj.dev/search/driver/elasticsearch": 100,
+    "goforj.dev/search/driver/meilisearch": 100,
+    "goforj.dev/search/driver/opensearch": 100,
+    "goforj.dev/search/driver/postgressearch": 100,
+    "goforj.dev/search/driver/redissearch": 100,
+    "goforj.dev/search/driver/sqlitesearch": 100,
+    "goforj.dev/search/driver/typesensesearch": 100,
+    "goforj.dev/search/internal/driverutil": 100,
+    "goforj.dev/search/internal/sqlsearch": 100,
+    "goforj.dev/search/searchfake": 100,
+    "goforj.dev/search/searchtest": 100
   }
 }

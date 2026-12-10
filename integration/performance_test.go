@@ -18,15 +18,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/driver/blevesearch"
-	"github.com/goforj/search/driver/elasticsearch"
-	"github.com/goforj/search/driver/meilisearch"
-	"github.com/goforj/search/driver/opensearch"
-	"github.com/goforj/search/driver/postgressearch"
-	"github.com/goforj/search/driver/redissearch"
-	"github.com/goforj/search/driver/sqlitesearch"
-	"github.com/goforj/search/driver/typesensesearch"
+	"goforj.dev/search"
+	"goforj.dev/search/driver/blevesearch"
+	"goforj.dev/search/driver/elasticsearch"
+	"goforj.dev/search/driver/meilisearch"
+	"goforj.dev/search/driver/opensearch"
+	"goforj.dev/search/driver/postgressearch"
+	"goforj.dev/search/driver/redissearch"
+	"goforj.dev/search/driver/sqlitesearch"
+	"goforj.dev/search/driver/typesensesearch"
 )
 
 // performanceReport preserves provenance and partial progress instead of treating failed loads as measurements.

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/goforj/search"
+	"goforj.dev/search"
 )
 
 // FieldKey keeps logical names away from backend query syntaxes.

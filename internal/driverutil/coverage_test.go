@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/goforj/search"
+	"goforj.dev/search"
 )
 
 // TestFacetOrderingAndTruncation verifies stable ties, count order, and corrupt stored scalars.

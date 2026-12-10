@@ -1,7 +1,7 @@
-module github.com/goforj/search/docs
+module goforj.dev/search/docs
 
 go 1.24.0
 
-replace github.com/goforj/search => ..
+replace goforj.dev/search => ..
 
-require github.com/goforj/search v0.1.1
+require goforj.dev/search v0.2.0

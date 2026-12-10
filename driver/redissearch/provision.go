@@ -6,8 +6,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/driverutil"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/driverutil"
 )
 
 // schema captures only owned native schema state, excluding volatile counters and memory statistics.

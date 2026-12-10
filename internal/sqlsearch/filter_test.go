@@ -1,7 +1,7 @@
 package sqlsearch
 
 import (
-	"github.com/goforj/search"
+	"goforj.dev/search"
 	"strings"
 	"testing"
 )

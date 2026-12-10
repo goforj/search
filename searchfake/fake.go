@@ -7,8 +7,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/driverutil"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/driverutil"
 )
 
 // Call records the operation and owned inputs received after root validation.

@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/searchtest"
+	"goforj.dev/search"
+	"goforj.dev/search/searchtest"
 )
 
 // sqlProtocol scripts database/sql responses without replacing the SQL compiler or transaction boundaries.

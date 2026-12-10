@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/search"
+	"goforj.dev/search"
 )
 
 // TestHTTPStatusRedaction keeps server prose out of every public error chain.

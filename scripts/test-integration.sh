@@ -19,7 +19,7 @@ esac
 export INTEGRATION_DRIVER="$backend"
 trap 'GOWORK=off go -C docs run ./report -showevents "$repo_root/.artifacts/integration.json"' ERR
 GOWORK=off go -C integration test -json -count=1 -race -tags=integration,sqlite_fts5 -run "$pattern" \
-  -coverpkg='github.com/goforj/search/...' -coverprofile="$repo_root/.artifacts/integration.cover" ./... > .artifacts/integration.json
+  -coverpkg='goforj.dev/search/...' -coverprofile="$repo_root/.artifacts/integration.cover" ./... > .artifacts/integration.json
 if [[ "$backend" == all ]]; then
  GOWORK=off go -C docs run ./report -events "$repo_root/.artifacts/integration.json" -kind integration
 fi

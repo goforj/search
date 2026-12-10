@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goforj/search"
+	"goforj.dev/search"
 )
 
 // stateError carries a synthetic SQLSTATE with private prose to verify the redaction boundary.

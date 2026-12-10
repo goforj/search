@@ -8,8 +8,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/searchfake"
+	"goforj.dev/search"
+	"goforj.dev/search/searchfake"
 )
 
 // harnessAbort models testing.T.Fatal without failing the outer assertion test.

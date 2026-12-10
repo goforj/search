@@ -16,8 +16,8 @@ func TestCoverageLanesRemainIndependent(t *testing.T) {
 	}
 	unit, integration := filepath.Join(root, "unit.cover"), filepath.Join(root, "integration.cover")
 	for path, content := range map[string]string{
-		unit:        "mode: atomic\ngithub.com/goforj/search/index.go:1.1,2.1 1 1\ngithub.com/goforj/search/index.go:3.1,4.1 1 0\n",
-		integration: "mode: atomic\ngithub.com/goforj/search/index.go:1.1,2.1 1 0\ngithub.com/goforj/search/index.go:3.1,4.1 1 1\n",
+		unit:        "mode: atomic\ngoforj.dev/search/index.go:1.1,2.1 1 1\ngoforj.dev/search/index.go:3.1,4.1 1 0\n",
+		integration: "mode: atomic\ngoforj.dev/search/index.go:1.1,2.1 1 0\ngoforj.dev/search/index.go:3.1,4.1 1 1\n",
 	} {
 		if err := os.WriteFile(path, []byte(content), 0600); err != nil {
 			t.Fatal(err)

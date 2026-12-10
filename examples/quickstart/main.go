@@ -5,8 +5,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/driver/blevesearch"
+	"goforj.dev/search"
+	"goforj.dev/search/driver/blevesearch"
 )
 
 // Product models a catalog item; its document ID is supplied separately to Upsert.

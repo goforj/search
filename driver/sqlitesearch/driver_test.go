@@ -3,7 +3,7 @@ package sqlitesearch
 import (
 	"context"
 	"errors"
-	"github.com/goforj/search"
+	"goforj.dev/search"
 	"testing"
 )
 

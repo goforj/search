@@ -12,5 +12,5 @@ if [[ -f "$repo_root/$module_directory/go.sum" ]]; then
   cp "$repo_root/$module_directory/go.sum" "$module_temp/module.sum"
 fi
 cd "$repo_root/$module_directory"
-GOWORK=off go mod edit -modfile="$module_temp/module.mod" -replace="github.com/goforj/search=$repo_root"
+GOWORK=off go mod edit -modfile="$module_temp/module.mod" -replace="goforj.dev/search=$repo_root"
 GOWORK=off go "$1" -modfile="$module_temp/module.mod" "${@:2}"

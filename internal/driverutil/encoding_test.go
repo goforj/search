@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/goforj/search"
+	"goforj.dev/search"
 )
 
 // TestHitRejectsCorruptStoredTypes prevents backend corruption from reaching unsafe highlight or facet assertions.

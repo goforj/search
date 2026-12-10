@@ -10,9 +10,9 @@ import (
 	"sync"
 
 	"github.com/blevesearch/bleve/v2"
-	"github.com/goforj/search"
-	"github.com/goforj/search/internal/driverutil"
 	"github.com/gofrs/flock"
+	"goforj.dev/search"
+	"goforj.dev/search/internal/driverutil"
 )
 
 // Config selects a single-index persistent path or an explicit in-memory index.

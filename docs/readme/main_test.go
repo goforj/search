@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goforj/search/docs/gen"
+	"goforj.dev/search/docs/gen"
 )
 
 // TestQuickStartRequiresTestedSource prevents generation from silently dropping the opening workflow.

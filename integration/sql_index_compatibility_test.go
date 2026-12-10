@@ -10,9 +10,9 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/driver/postgressearch"
-	"github.com/goforj/search/driver/sqlitesearch"
+	"goforj.dev/search"
+	"goforj.dev/search/driver/postgressearch"
+	"goforj.dev/search/driver/sqlitesearch"
 )
 
 // TestSQLScalarNullComplements verifies indexable predicates retain two-valued logic on both native engines.

@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/goforj/search"
-	"github.com/goforj/search/searchfake"
+	"goforj.dev/search"
+	"goforj.dev/search/searchfake"
 )
 
 // TestScriptedOwnership verifies assertions and scripted responses never alias fake-owned state.

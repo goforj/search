@@ -1,14 +1,14 @@
-module github.com/goforj/search/integration
+module goforj.dev/search/integration
 
 go 1.25.0
 
 require (
 	github.com/docker/go-connections v0.6.0
-	github.com/goforj/search v0.1.1
-	github.com/goforj/search/driver/blevesearch v0.1.1
 	github.com/jackc/pgx/v5 v5.12.0
 	github.com/mattn/go-sqlite3 v1.14.53
 	github.com/testcontainers/testcontainers-go v0.39.0
+	goforj.dev/search v0.2.0
+	goforj.dev/search/driver/blevesearch v0.2.0
 )
 
 require (
@@ -100,6 +100,6 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
-replace github.com/goforj/search => ..
+replace goforj.dev/search => ..
 
-replace github.com/goforj/search/driver/blevesearch => ../driver/blevesearch
+replace goforj.dev/search/driver/blevesearch => ../driver/blevesearch
