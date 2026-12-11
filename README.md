@@ -46,6 +46,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"log"
 
 	"goforj.dev/search"
 	"goforj.dev/search/driver/blevesearch"
@@ -62,12 +63,17 @@ type Product struct {
 
 // main demonstrates the complete embedded indexing and typed-query lifecycle.
 func main() {
-	ctx := context.Background()
+	if err := run(context.Background()); err != nil {
+		log.Fatal(err)
+	}
+}
 
+// run indexes a product and prints matching search results.
+func run(ctx context.Context) error {
 	// Use an in-memory index so this example needs no files or search service.
 	driver, err := blevesearch.Open(ctx, blevesearch.Config{Memory: true})
 	if err != nil {
-		panic(err)
+		return err
 	}
 	defer driver.Close()
 
@@ -84,11 +90,11 @@ func main() {
 	}
 	// Provision the schema explicitly before creating an application handle.
 	if err := driver.CreateIndex(ctx, definition); err != nil {
-		panic(err)
+		return err
 	}
 	index, err := search.NewIndex(driver, definition)
 	if err != nil {
-		panic(err)
+		return err
 	}
 
 	receipt, err := search.Upsert(ctx, index, "mug-1", Product{
@@ -99,27 +105,30 @@ func main() {
 		InStock:     true,
 	})
 	if err != nil {
-		panic(err)
+		return err
 	}
 	// A receipt acknowledges the write; Wait establishes search visibility.
 	outcome, err := index.Wait(ctx, receipt)
 	if err != nil {
-		panic(err)
+		return err
 	}
 	if outcome.State != search.OutcomeSucceeded {
-		panic(outcome.Error)
+		return outcome.Error
 	}
 
 	// Require both search terms and decode hits directly into the application type.
 	page, err := search.SearchAs[Product](ctx, index, search.Query{Text: "blue mug"})
 	if err != nil {
-		panic(err)
+		return err
 	}
-	hit := page.Hits[0]
-	fmt.Println(hit.ID, hit.Value.Title)
-	// mug-1 Blue mug
-	fmt.Printf("%s | $%.2f | in stock: %t\n", hit.Value.Category, float64(hit.Value.PriceCents)/100, hit.Value.InStock)
-	// kitchen | $24.95 | in stock: true
+	for _, hit := range page.Hits {
+		fmt.Println(hit.ID, hit.Value.Title)
+		// mug-1 Blue mug
+		fmt.Printf("%s | $%.2f | in stock: %t\n", hit.Value.Category, float64(hit.Value.PriceCents)/100, hit.Value.InStock)
+		// kitchen | $24.95 | in stock: true
+	}
+
+	return nil
 }
 ```
 <!-- quickstart:embed:end -->
@@ -316,12 +325,10 @@ Find complete programs and setup in [Runnable examples](#runnable-examples).
 Index and search a document.
 
 ```go
-ctx := context.Background()
-
 // Use an in-memory index so this example needs no files or search service.
 driver, err := blevesearch.Open(ctx, blevesearch.Config{Memory: true})
 if err != nil {
-	panic(err)
+	return err
 }
 defer driver.Close()
 
@@ -338,11 +345,11 @@ definition := search.Definition{
 }
 // Provision the schema explicitly before creating an application handle.
 if err := driver.CreateIndex(ctx, definition); err != nil {
-	panic(err)
+	return err
 }
 index, err := search.NewIndex(driver, definition)
 if err != nil {
-	panic(err)
+	return err
 }
 
 receipt, err := search.Upsert(ctx, index, "mug-1", Product{
@@ -353,27 +360,28 @@ receipt, err := search.Upsert(ctx, index, "mug-1", Product{
 	InStock:     true,
 })
 if err != nil {
-	panic(err)
+	return err
 }
 // A receipt acknowledges the write; Wait establishes search visibility.
 outcome, err := index.Wait(ctx, receipt)
 if err != nil {
-	panic(err)
+	return err
 }
 if outcome.State != search.OutcomeSucceeded {
-	panic(outcome.Error)
+	return outcome.Error
 }
 
 // Require both search terms and decode hits directly into the application type.
 page, err := search.SearchAs[Product](ctx, index, search.Query{Text: "blue mug"})
 if err != nil {
-	panic(err)
+	return err
 }
-hit := page.Hits[0]
-fmt.Println(hit.ID, hit.Value.Title)
-// mug-1 Blue mug
-fmt.Printf("%s | $%.2f | in stock: %t\n", hit.Value.Category, float64(hit.Value.PriceCents)/100, hit.Value.InStock)
-// kitchen | $24.95 | in stock: true
+for _, hit := range page.Hits {
+	fmt.Println(hit.ID, hit.Value.Title)
+	// mug-1 Blue mug
+	fmt.Printf("%s | $%.2f | in stock: %t\n", hit.Value.Category, float64(hit.Value.PriceCents)/100, hit.Value.InStock)
+	// kitchen | $24.95 | in stock: true
+}
 ```
 
 ## Facets
@@ -387,13 +395,15 @@ Count facets before pagination.
 ```go
 result, err := index.Search(ctx, search.Query{Limit: 1, Facets: []search.TermFacet{{Name: "categories", Field: "category"}}})
 if err != nil {
-	panic(err)
+	return err
 }
-for _, bucket := range result.Facets[0].Buckets {
-	value, _ := bucket.Value.Keyword()
-	fmt.Println(value, bucket.Count)
-	// kitchen 2
-	// books 1
+for _, facet := range result.Facets {
+	for _, bucket := range facet.Buckets {
+		value, _ := bucket.Value.Keyword()
+		fmt.Println(value, bucket.Count)
+		// kitchen 2
+		// books 1
+	}
 }
 ```
 
@@ -408,11 +418,11 @@ Filter and sort results.
 ```go
 category, err := search.Keyword("kitchen")
 if err != nil {
-	panic(err)
+	return err
 }
 maximum, err := search.Integer(1500)
 if err != nil {
-	panic(err)
+	return err
 }
 result, err := index.Search(ctx, search.Query{
 	Filter: search.And(search.Equal("category", category), search.LessThan("price", maximum)),
@@ -420,10 +430,12 @@ result, err := index.Search(ctx, search.Query{
 	Limit:  1,
 })
 if err != nil {
-	panic(err)
+	return err
 }
-fmt.Println(result.Hits[0].Document.ID)
-// two
+for _, hit := range result.Hits {
+	fmt.Println(hit.Document.ID)
+	// two
+}
 fmt.Println(result.Total.Value)
 // 2
 ```
@@ -439,18 +451,22 @@ Escape structured highlights.
 ```go
 result, err := index.Search(ctx, search.Query{Text: "blue", Highlight: []search.Highlight{{Field: "title"}}})
 if err != nil {
-	panic(err)
+	return err
 }
-for _, segment := range result.Hits[0].Highlights["title"][0].Segments {
-	text := html.EscapeString(segment.Text)
-	if segment.Matched {
-		fmt.Print("<mark>" + text + "</mark>")
-	} else {
-		fmt.Print(text)
+for _, hit := range result.Hits {
+	for _, fragment := range hit.Highlights["title"] {
+		for _, segment := range fragment.Segments {
+			text := html.EscapeString(segment.Text)
+			if segment.Matched {
+				fmt.Print("<mark>" + text + "</mark>")
+			} else {
+				fmt.Print(text)
+			}
+		}
+		fmt.Println()
+		// <mark>Blue</mark> mug
 	}
 }
-fmt.Println()
-// <mark>Blue</mark> mug
 ```
 
 ## Mutations
@@ -464,19 +480,25 @@ Inspect bulk visibility.
 ```go
 first, err := search.DeleteMutation("one")
 if err != nil {
-	panic(err)
+	return err
 }
 second, err := search.DeleteMutation("two")
 if err != nil {
-	panic(err)
+	return err
 }
 batch, err := index.Bulk(ctx, []search.Mutation{first, second})
 if err != nil {
-	panic(err)
+	return err
 }
 outcome, err := index.Wait(ctx, batch.Receipt)
 if err != nil {
-	panic(err)
+	return err
+}
+if outcome.State != search.OutcomeSucceeded {
+	return outcome.Error
+}
+if outcome.Bulk == nil {
+	return fmt.Errorf("missing bulk outcome")
 }
 for _, item := range outcome.Bulk.Items {
 	fmt.Println(item.ID, item.Status)
@@ -490,12 +512,10 @@ for _, item := range outcome.Bulk.Items {
 Index and search a document.
 
 ```go
-ctx := context.Background()
-
 // Use an in-memory index so this example needs no files or search service.
 driver, err := blevesearch.Open(ctx, blevesearch.Config{Memory: true})
 if err != nil {
-	panic(err)
+	return err
 }
 defer driver.Close()
 
@@ -512,11 +532,11 @@ definition := search.Definition{
 }
 // Provision the schema explicitly before creating an application handle.
 if err := driver.CreateIndex(ctx, definition); err != nil {
-	panic(err)
+	return err
 }
 index, err := search.NewIndex(driver, definition)
 if err != nil {
-	panic(err)
+	return err
 }
 
 receipt, err := search.Upsert(ctx, index, "mug-1", Product{
@@ -527,27 +547,28 @@ receipt, err := search.Upsert(ctx, index, "mug-1", Product{
 	InStock:     true,
 })
 if err != nil {
-	panic(err)
+	return err
 }
 // A receipt acknowledges the write; Wait establishes search visibility.
 outcome, err := index.Wait(ctx, receipt)
 if err != nil {
-	panic(err)
+	return err
 }
 if outcome.State != search.OutcomeSucceeded {
-	panic(outcome.Error)
+	return outcome.Error
 }
 
 // Require both search terms and decode hits directly into the application type.
 page, err := search.SearchAs[Product](ctx, index, search.Query{Text: "blue mug"})
 if err != nil {
-	panic(err)
+	return err
 }
-hit := page.Hits[0]
-fmt.Println(hit.ID, hit.Value.Title)
-// mug-1 Blue mug
-fmt.Printf("%s | $%.2f | in stock: %t\n", hit.Value.Category, float64(hit.Value.PriceCents)/100, hit.Value.InStock)
-// kitchen | $24.95 | in stock: true
+for _, hit := range page.Hits {
+	fmt.Println(hit.ID, hit.Value.Title)
+	// mug-1 Blue mug
+	fmt.Printf("%s | $%.2f | in stock: %t\n", hit.Value.Category, float64(hit.Value.PriceCents)/100, hit.Value.InStock)
+	// kitchen | $24.95 | in stock: true
+}
 ```
 
 ## Queries
@@ -563,10 +584,12 @@ page, err := search.SearchAs[struct {
 	Title string `json:"title"`
 }](ctx, index, search.Query{Text: "blue mug"})
 if err != nil {
-	panic(err)
+	return err
 }
-fmt.Println(page.Hits[0].Value.Title)
-// Blue mug
+for _, hit := range page.Hits {
+	fmt.Println(hit.Value.Title)
+	// Blue mug
+}
 fmt.Println(page.Total.Value)
 // 1
 ```
@@ -578,11 +601,11 @@ Filter and sort results.
 ```go
 category, err := search.Keyword("kitchen")
 if err != nil {
-	panic(err)
+	return err
 }
 maximum, err := search.Integer(1500)
 if err != nil {
-	panic(err)
+	return err
 }
 result, err := index.Search(ctx, search.Query{
 	Filter: search.And(search.Equal("category", category), search.LessThan("price", maximum)),
@@ -590,10 +613,12 @@ result, err := index.Search(ctx, search.Query{
 	Limit:  1,
 })
 if err != nil {
-	panic(err)
+	return err
 }
-fmt.Println(result.Hits[0].Document.ID)
-// two
+for _, hit := range result.Hits {
+	fmt.Println(hit.Document.ID)
+	// two
+}
 fmt.Println(result.Total.Value)
 // 2
 ```
@@ -607,11 +632,11 @@ Filter and sort results.
 ```go
 category, err := search.Keyword("kitchen")
 if err != nil {
-	panic(err)
+	return err
 }
 maximum, err := search.Integer(1500)
 if err != nil {
-	panic(err)
+	return err
 }
 result, err := index.Search(ctx, search.Query{
 	Filter: search.And(search.Equal("category", category), search.LessThan("price", maximum)),
@@ -619,10 +644,12 @@ result, err := index.Search(ctx, search.Query{
 	Limit:  1,
 })
 if err != nil {
-	panic(err)
+	return err
 }
-fmt.Println(result.Hits[0].Document.ID)
-// two
+for _, hit := range result.Hits {
+	fmt.Println(hit.Document.ID)
+	// two
+}
 fmt.Println(result.Total.Value)
 // 2
 ```
@@ -643,14 +670,16 @@ index, err := search.NewIndex(backend, search.Definition{
 	Fields: []search.Field{{Name: "title", Type: search.TextField, Searchable: true}},
 })
 if err != nil {
-	panic(err)
+	return err
 }
-result, err := index.Search(context.Background(), search.Query{Text: "mug"})
+result, err := index.Search(ctx, search.Query{Text: "mug"})
 if err != nil {
-	panic(err)
+	return err
 }
-fmt.Println(result.Total.Value, backend.Calls()[0].Kind)
-// 3 search
+for _, call := range backend.Calls() {
+	fmt.Println(result.Total.Value, call.Kind)
+	// 3 search
+}
 ```
 
 ## Visibility
@@ -660,12 +689,10 @@ fmt.Println(result.Total.Value, backend.Calls()[0].Kind)
 Index and search a document.
 
 ```go
-ctx := context.Background()
-
 // Use an in-memory index so this example needs no files or search service.
 driver, err := blevesearch.Open(ctx, blevesearch.Config{Memory: true})
 if err != nil {
-	panic(err)
+	return err
 }
 defer driver.Close()
 
@@ -682,11 +709,11 @@ definition := search.Definition{
 }
 // Provision the schema explicitly before creating an application handle.
 if err := driver.CreateIndex(ctx, definition); err != nil {
-	panic(err)
+	return err
 }
 index, err := search.NewIndex(driver, definition)
 if err != nil {
-	panic(err)
+	return err
 }
 
 receipt, err := search.Upsert(ctx, index, "mug-1", Product{
@@ -697,26 +724,27 @@ receipt, err := search.Upsert(ctx, index, "mug-1", Product{
 	InStock:     true,
 })
 if err != nil {
-	panic(err)
+	return err
 }
 // A receipt acknowledges the write; Wait establishes search visibility.
 outcome, err := index.Wait(ctx, receipt)
 if err != nil {
-	panic(err)
+	return err
 }
 if outcome.State != search.OutcomeSucceeded {
-	panic(outcome.Error)
+	return outcome.Error
 }
 
 // Require both search terms and decode hits directly into the application type.
 page, err := search.SearchAs[Product](ctx, index, search.Query{Text: "blue mug"})
 if err != nil {
-	panic(err)
+	return err
 }
-hit := page.Hits[0]
-fmt.Println(hit.ID, hit.Value.Title)
-// mug-1 Blue mug
-fmt.Printf("%s | $%.2f | in stock: %t\n", hit.Value.Category, float64(hit.Value.PriceCents)/100, hit.Value.InStock)
-// kitchen | $24.95 | in stock: true
+for _, hit := range page.Hits {
+	fmt.Println(hit.ID, hit.Value.Title)
+	// mug-1 Blue mug
+	fmt.Printf("%s | $%.2f | in stock: %t\n", hit.Value.Category, float64(hit.Value.PriceCents)/100, hit.Value.InStock)
+	// kitchen | $24.95 | in stock: true
+}
 ```
 <!-- api:embed:end -->

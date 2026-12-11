@@ -4,6 +4,8 @@ package main
 import (
 	"context"
 	"fmt"
+	"log"
+
 	"goforj.dev/search"
 	"goforj.dev/search/driver/blevesearch"
 )
@@ -12,11 +14,16 @@ import (
 // @readme Search typed documents
 // @api search.SearchAs search.Query search.Page search.HitOf
 func main() {
+	if err := run(context.Background()); err != nil {
+		log.Fatal(err)
+	}
+}
 
-	ctx := context.Background()
+// run decodes matching documents into Go values.
+func run(ctx context.Context) error {
 	driver, err := blevesearch.Open(ctx, blevesearch.Config{Memory: true})
 	if err != nil {
-		panic(err)
+		return err
 	}
 	defer driver.Close()
 	definition := search.Definition{
@@ -28,11 +35,11 @@ func main() {
 		},
 	}
 	if err := driver.CreateIndex(ctx, definition); err != nil {
-		panic(err)
+		return err
 	}
 	index, err := search.NewIndex(driver, definition)
 	if err != nil {
-		panic(err)
+		return err
 	}
 	for _, product := range []struct {
 		ID, Title, Category string
@@ -49,14 +56,14 @@ func main() {
 		}{product.Title, product.Category, product.Price}
 		receipt, err := search.Upsert(ctx, index, search.DocumentID(product.ID), value)
 		if err != nil {
-			panic(err)
+			return err
 		}
 		outcome, err := index.Wait(ctx, receipt)
 		if err != nil {
-			panic(err)
+			return err
 		}
 		if outcome.State != search.OutcomeSucceeded {
-			panic(outcome.Error)
+			return outcome.Error
 		}
 	}
 
@@ -65,14 +72,17 @@ func main() {
 		Title string `json:"title"`
 	}](ctx, index, search.Query{Text: "blue mug"})
 	if err != nil {
-		panic(err)
+		return err
 	}
-	fmt.Println(page.Hits[0].Value.Title)
-	// Blue mug
+	for _, hit := range page.Hits {
+		fmt.Println(hit.Value.Title)
+		// Blue mug
+	}
 	fmt.Println(page.Total.Value)
 	// 1
 
 	// snippet:end
+	return nil
 
 	// Output:
 	// Blue mug
