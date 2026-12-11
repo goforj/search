@@ -216,8 +216,7 @@ func Examples(root string) ([]Example, error) {
 					apis = append(apis, strings.Fields(value)...)
 				}
 			}
-			start, end := set.Position(fn.Body.Lbrace).Offset+1, set.Position(fn.Body.Rbrace).Offset
-			snippet, err := exampleSnippet(string(data[start:end]), len(apis) > 0)
+			snippet, err := exampleSnippet(string(data), len(apis) > 0)
 			if err != nil {
 				return nil, fmt.Errorf("example %s: %w", name, err)
 			}

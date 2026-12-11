@@ -4,6 +4,8 @@ package main
 import (
 	"context"
 	"fmt"
+	"log"
+
 	"goforj.dev/search"
 	"goforj.dev/search/driver/blevesearch"
 )
@@ -12,11 +14,16 @@ import (
 // @readme Inspect bulk visibility
 // @api search.Index.Bulk search.DeleteMutation search.BulkResult search.BulkOutcome search.ItemResult
 func main() {
+	if err := run(context.Background()); err != nil {
+		log.Fatal(err)
+	}
+}
 
-	ctx := context.Background()
+// run deletes two catalog items and reports their outcomes.
+func run(ctx context.Context) error {
 	driver, err := blevesearch.Open(ctx, blevesearch.Config{Memory: true})
 	if err != nil {
-		panic(err)
+		return err
 	}
 	defer driver.Close()
 	definition := search.Definition{
@@ -28,11 +35,11 @@ func main() {
 		},
 	}
 	if err := driver.CreateIndex(ctx, definition); err != nil {
-		panic(err)
+		return err
 	}
 	index, err := search.NewIndex(driver, definition)
 	if err != nil {
-		panic(err)
+		return err
 	}
 	for _, product := range []struct {
 		ID, Title, Category string
@@ -49,33 +56,39 @@ func main() {
 		}{product.Title, product.Category, product.Price}
 		receipt, err := search.Upsert(ctx, index, search.DocumentID(product.ID), value)
 		if err != nil {
-			panic(err)
+			return err
 		}
 		outcome, err := index.Wait(ctx, receipt)
 		if err != nil {
-			panic(err)
+			return err
 		}
 		if outcome.State != search.OutcomeSucceeded {
-			panic(outcome.Error)
+			return outcome.Error
 		}
 	}
 
 	// snippet:start
 	first, err := search.DeleteMutation("one")
 	if err != nil {
-		panic(err)
+		return err
 	}
 	second, err := search.DeleteMutation("two")
 	if err != nil {
-		panic(err)
+		return err
 	}
 	batch, err := index.Bulk(ctx, []search.Mutation{first, second})
 	if err != nil {
-		panic(err)
+		return err
 	}
 	outcome, err := index.Wait(ctx, batch.Receipt)
 	if err != nil {
-		panic(err)
+		return err
+	}
+	if outcome.State != search.OutcomeSucceeded {
+		return outcome.Error
+	}
+	if outcome.Bulk == nil {
+		return fmt.Errorf("missing bulk outcome")
 	}
 	for _, item := range outcome.Bulk.Items {
 		fmt.Println(item.ID, item.Status)
@@ -84,6 +97,7 @@ func main() {
 	}
 
 	// snippet:end
+	return nil
 
 	// Output:
 	// one succeeded

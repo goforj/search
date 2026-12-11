@@ -4,6 +4,8 @@ package main
 import (
 	"context"
 	"fmt"
+	"log"
+
 	"goforj.dev/search"
 	"goforj.dev/search/driver/blevesearch"
 )
@@ -12,11 +14,16 @@ import (
 // @readme Filter and sort results
 // @api search.Index.Search search.Query search.Keyword search.Integer search.And search.Equal search.LessThan search.Sort search.Ascending
 func main() {
+	if err := run(context.Background()); err != nil {
+		log.Fatal(err)
+	}
+}
 
-	ctx := context.Background()
+// run finds the cheapest kitchen product below the price limit.
+func run(ctx context.Context) error {
 	driver, err := blevesearch.Open(ctx, blevesearch.Config{Memory: true})
 	if err != nil {
-		panic(err)
+		return err
 	}
 	defer driver.Close()
 	definition := search.Definition{
@@ -28,11 +35,11 @@ func main() {
 		},
 	}
 	if err := driver.CreateIndex(ctx, definition); err != nil {
-		panic(err)
+		return err
 	}
 	index, err := search.NewIndex(driver, definition)
 	if err != nil {
-		panic(err)
+		return err
 	}
 	for _, product := range []struct {
 		ID, Title, Category string
@@ -49,25 +56,25 @@ func main() {
 		}{product.Title, product.Category, product.Price}
 		receipt, err := search.Upsert(ctx, index, search.DocumentID(product.ID), value)
 		if err != nil {
-			panic(err)
+			return err
 		}
 		outcome, err := index.Wait(ctx, receipt)
 		if err != nil {
-			panic(err)
+			return err
 		}
 		if outcome.State != search.OutcomeSucceeded {
-			panic(outcome.Error)
+			return outcome.Error
 		}
 	}
 
 	// snippet:start
 	category, err := search.Keyword("kitchen")
 	if err != nil {
-		panic(err)
+		return err
 	}
 	maximum, err := search.Integer(1500)
 	if err != nil {
-		panic(err)
+		return err
 	}
 	result, err := index.Search(ctx, search.Query{
 		Filter: search.And(search.Equal("category", category), search.LessThan("price", maximum)),
@@ -75,14 +82,17 @@ func main() {
 		Limit:  1,
 	})
 	if err != nil {
-		panic(err)
+		return err
 	}
-	fmt.Println(result.Hits[0].Document.ID)
-	// two
+	for _, hit := range result.Hits {
+		fmt.Println(hit.Document.ID)
+		// two
+	}
 	fmt.Println(result.Total.Value)
 	// 2
 
 	// snippet:end
+	return nil
 
 	// Output:
 	// two

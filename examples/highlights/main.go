@@ -4,20 +4,27 @@ package main
 import (
 	"context"
 	"fmt"
+	"html"
+	"log"
+
 	"goforj.dev/search"
 	"goforj.dev/search/driver/blevesearch"
-	"html"
 )
 
 // main demonstrates escape structured highlights.
 // @readme Escape structured highlights
 // @api search.Highlight search.Fragment search.Segment
 func main() {
+	if err := run(context.Background()); err != nil {
+		log.Fatal(err)
+	}
+}
 
-	ctx := context.Background()
+// run prints escaped HTML for matching title fragments.
+func run(ctx context.Context) error {
 	driver, err := blevesearch.Open(ctx, blevesearch.Config{Memory: true})
 	if err != nil {
-		panic(err)
+		return err
 	}
 	defer driver.Close()
 	definition := search.Definition{
@@ -29,11 +36,11 @@ func main() {
 		},
 	}
 	if err := driver.CreateIndex(ctx, definition); err != nil {
-		panic(err)
+		return err
 	}
 	index, err := search.NewIndex(driver, definition)
 	if err != nil {
-		panic(err)
+		return err
 	}
 	for _, product := range []struct {
 		ID, Title, Category string
@@ -50,34 +57,39 @@ func main() {
 		}{product.Title, product.Category, product.Price}
 		receipt, err := search.Upsert(ctx, index, search.DocumentID(product.ID), value)
 		if err != nil {
-			panic(err)
+			return err
 		}
 		outcome, err := index.Wait(ctx, receipt)
 		if err != nil {
-			panic(err)
+			return err
 		}
 		if outcome.State != search.OutcomeSucceeded {
-			panic(outcome.Error)
+			return outcome.Error
 		}
 	}
 
 	// snippet:start
 	result, err := index.Search(ctx, search.Query{Text: "blue", Highlight: []search.Highlight{{Field: "title"}}})
 	if err != nil {
-		panic(err)
+		return err
 	}
-	for _, segment := range result.Hits[0].Highlights["title"][0].Segments {
-		text := html.EscapeString(segment.Text)
-		if segment.Matched {
-			fmt.Print("<mark>" + text + "</mark>")
-		} else {
-			fmt.Print(text)
+	for _, hit := range result.Hits {
+		for _, fragment := range hit.Highlights["title"] {
+			for _, segment := range fragment.Segments {
+				text := html.EscapeString(segment.Text)
+				if segment.Matched {
+					fmt.Print("<mark>" + text + "</mark>")
+				} else {
+					fmt.Print(text)
+				}
+			}
+			fmt.Println()
+			// <mark>Blue</mark> mug
 		}
 	}
-	fmt.Println()
-	// <mark>Blue</mark> mug
 
 	// snippet:end
+	return nil
 
 	// Output:
 	// <mark>Blue</mark> mug
