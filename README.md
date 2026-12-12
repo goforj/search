@@ -269,18 +269,22 @@ Run `make bench` for allocation-aware [document validation benchmarks](validatio
 <!-- examples:embed:start -->
 ## Runnable examples
 
-Run these examples from the repository root with **Go 1.25+**. Each program includes expected output, verified by [automated tests](examples/example_test.go).
+Run the quick start from the repository root with Go 1.25 or later.
 
-| Example | Run |
-| --- | --- |
-| [Inspect bulk visibility](examples/bulk/main.go) | `go run ./examples/bulk` |
-| [Count facets before pagination](examples/facets/main.go) | `go run ./examples/facets` |
-| [Test an application service](examples/fake/main.go) | `go run ./examples/fake` |
-| [Filter and sort results](examples/filters/main.go) | `go run ./examples/filters` |
-| [Escape structured highlights](examples/highlights/main.go) | `go run ./examples/highlights` |
-| [Index and search a document](examples/quickstart/main.go) | `go run ./examples/quickstart` |
-| [Search typed documents](examples/search/main.go) | `go run ./examples/search` |
-| [Construct service drivers](examples/services/main.go) | `go run ./examples/services` |
+```sh
+go -C examples/quickstart run .
+```
+
+Replace `quickstart` with another example directory. [Tests](examples/example_test.go) verify each program's output.
+
+- [Inspect bulk visibility](examples/bulk/main.go) (`bulk`)
+- [Count facets before pagination](examples/facets/main.go) (`facets`)
+- [Test an application service](examples/fake/main.go) (`fake`)
+- [Filter and sort results](examples/filters/main.go) (`filters`)
+- [Escape structured highlights](examples/highlights/main.go) (`highlights`)
+- [Index and search a document](examples/quickstart/main.go) (`quickstart`)
+- [Search typed documents](examples/search/main.go) (`search`)
+- [Construct service drivers](examples/services/main.go) (`services`)
 <!-- examples:embed:end -->
 
 ## Development
