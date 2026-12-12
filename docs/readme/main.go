@@ -38,10 +38,14 @@ func run() error {
 		return err
 	}
 	var usage strings.Builder
-	usage.WriteString("## Runnable examples\n\nRun these examples from the repository root with **Go 1.25+**. Each program includes expected output, verified by [automated tests](examples/example_test.go).\n\n| Example | Run |\n| --- | --- |\n")
+	usage.WriteString("## Runnable examples\n\n")
+	usage.WriteString("Run the quick start from the repository root with Go 1.25 or later.\n\n")
+	usage.WriteString("```sh\ngo -C examples/quickstart run .\n```\n\n")
+	usage.WriteString("Replace `quickstart` with another example directory. [Tests](examples/example_test.go) verify each program's output.\n\n")
 	for _, example := range examples {
-		fmt.Fprintf(&usage, "| [%s](examples/%s/main.go) | `go run ./examples/%s` |\n", example.Title, example.Name, example.Name)
+		fmt.Fprintf(&usage, "- [%s](examples/%s/main.go) (`%s`)\n", example.Title, example.Name, example.Name)
 	}
+
 	quickstart, err := quickStartMarkdown(examples)
 	if err != nil {
 		return err
