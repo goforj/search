@@ -14,7 +14,7 @@
   <a href="https://go.dev"><img src="https://img.shields.io/badge/go-1.24%2B-blue?logo=go" alt="Go 1.24 or newer"></a>
   <a href="https://codecov.io/gh/goforj/search"><img src="https://codecov.io/gh/goforj/search/graph/badge.svg" alt="Coverage"></a>
   <!-- goforj:release-badges:start -->
-<a href="https://github.com/goforj/search/tags"><img src="docs/assets/status.svg" alt="Version v0.1.1"></a>
+<a href="https://github.com/goforj/search/tags"><img src="docs/assets/status.svg" alt="Version v0.3.0"></a>
   <a href="https://github.com/goforj/search/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fgoforj%2Fsearch%2Frelease-badges%2Frelease.json&amp;query=%24.count&amp;label=releases&amp;color=blue" alt="Published GitHub release count"></a>
 <!-- goforj:release-badges:end -->
 <!-- test-count:embed:start -->

@@ -5,7 +5,7 @@ go 1.25.0
 require (
 	github.com/blevesearch/bleve/v2 v2.6.3
 	github.com/gofrs/flock v0.12.1
-	goforj.dev/search v0.2.0
+	goforj.dev/search v0.3.0
 )
 
 require (
