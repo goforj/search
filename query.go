@@ -1,6 +1,7 @@
 package search
 
 import (
+	"context"
 	"encoding/json"
 	"slices"
 	"strings"
@@ -18,6 +19,110 @@ type Query struct {
 	Highlight []Highlight
 	Offset    uint64
 	Limit     uint64
+}
+
+// Selection holds a query that can be refined and reused across searches.
+type Selection[T any] struct {
+	index      *Index
+	query      Query
+	predicates []Filter
+}
+
+// Where requires an exact match for a string, bool, int or int64.
+// Unsupported values cause ErrInvalidQuery when the query runs.
+// @group Queries
+func (q Selection[T]) Where(field FieldName, value any) Selection[T] {
+	return q.require(Equal(field, scalarValue(value)))
+}
+
+// WhereIn matches any listed scalar. Empty lists and invalid values fail at execution.
+// @group Queries
+func (q Selection[T]) WhereIn(field FieldName, values ...any) Selection[T] {
+	scalars := make([]Value, len(values))
+	for i, value := range values {
+		scalars[i] = scalarValue(value)
+	}
+	return q.require(In(field, scalars...))
+}
+
+// LessThan requires an integer field below the exclusive upper bound.
+// @group Queries
+func (q Selection[T]) LessThan(field FieldName, maximum int64) Selection[T] {
+	return q.require(LessThan(field, scalarValue(maximum)))
+}
+
+// GreaterThan requires an integer field above the exclusive lower bound.
+// @group Queries
+func (q Selection[T]) GreaterThan(field FieldName, minimum int64) Selection[T] {
+	return q.require(GreaterThan(field, scalarValue(minimum)))
+}
+
+// require keeps sibling selections independent until the query runs.
+func (q Selection[T]) require(filters ...Filter) Selection[T] {
+	q.predicates = append(slices.Clip(q.predicates), filters...)
+	return q
+}
+
+// Asc adds an ascending sort key after any existing keys.
+// @group Queries
+func (q Selection[T]) Asc(field FieldName) Selection[T] {
+	q.query.Sort = append(slices.Clip(q.query.Sort), Sort{Field: field, Direction: Ascending})
+	return q
+}
+
+// Desc adds a descending sort key after any existing keys.
+// @group Queries
+func (q Selection[T]) Desc(field FieldName) Selection[T] {
+	q.query.Sort = append(slices.Clip(q.query.Sort), Sort{Field: field, Direction: Descending})
+	return q
+}
+
+// Limit bounds the page size. Zero uses the index default.
+// @group Queries
+func (q Selection[T]) Limit(limit uint64) Selection[T] {
+	q.query.Limit = limit
+	return q
+}
+
+// Offset skips matching hits before applying the page limit.
+// @group Queries
+func (q Selection[T]) Offset(offset uint64) Selection[T] {
+	q.query.Offset = offset
+	return q
+}
+
+// Facet counts terms before pagination and uses the field name as the facet name.
+// @group Queries
+func (q Selection[T]) Facet(field FieldName) Selection[T] {
+	q.query.Facets = append(slices.Clip(q.query.Facets), TermFacet{Name: string(field), Field: field})
+	return q
+}
+
+// Highlight requests untrusted text fragments for a searchable field.
+// @group Queries
+func (q Selection[T]) Highlight(field FieldName) Selection[T] {
+	q.query.Highlight = append(slices.Clip(q.query.Highlight), Highlight{Field: field})
+	return q
+}
+
+// Search matches all text terms and requires every supplied filter to match.
+// @group Queries
+func (q Selection[T]) Search(ctx context.Context, text string, filters ...Filter) (Page[T], error) {
+	q.query.Text = text
+	return q.require(filters...).Get(ctx)
+}
+
+// Get returns the selected documents without a text constraint.
+// @group Queries
+func (q Selection[T]) Get(ctx context.Context) (Page[T], error) {
+	// A flat conjunction uses the same depth and node budget as the equivalent raw query.
+	if len(q.predicates) == 1 && q.predicates[0].node != nil {
+		q.query.Filter = q.predicates[0]
+	} else if len(q.predicates) > 0 {
+		// An explicit zero filter must stay inside And so validation rejects it.
+		q.query.Filter = And(q.predicates...)
+	}
+	return SearchAs[T](ctx, q.index, q.query)
 }
 
 // Highlight requests untrusted text segments for one searchable field.

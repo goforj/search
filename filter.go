@@ -87,6 +87,32 @@ func Not(f Filter) Filter {
 	return Filter{&filterNode{kind: FilterNot, children: []Filter{f}}}
 }
 
+// Eq compares a field with a Go scalar. Search rejects malformed strings,
+// out-of-range integers and field type mismatches with ErrInvalidQuery.
+// Use Equal when you already have a Value.
+// @group Filters
+func Eq[T string | bool | int | int64](field FieldName, value T) Filter {
+	return Equal(field, scalarValue(value))
+}
+
+// scalarValue lets queries report all validation failures at execution time.
+func scalarValue(value any) Value {
+	// Keyword and Integer return an invalid zero Value on failure. Keeping
+	// that value in the predicate lets query validation reject the whole query.
+	var scalar Value
+	switch v := value.(type) {
+	case string:
+		scalar, _ = Keyword(v)
+	case bool:
+		scalar = Boolean(v)
+	case int:
+		scalar, _ = Integer(int64(v))
+	case int64:
+		scalar, _ = Integer(v)
+	}
+	return scalar
+}
+
 // Equal tests scalar equality; absent and null values compare false.
 // @group Filters
 func Equal(f FieldName, v Value) Filter {

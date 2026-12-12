@@ -37,7 +37,7 @@
 <!-- quickstart:embed:start -->
 ## Quick Start
 
-Index and search typed documents with an embedded Bleve index:
+This example opens an in-memory Bleve index. Use the returned collection to write and search products, then call `Close` to release the index.
 
 ```go
 // Command quickstart demonstrates embedded indexing and search.
@@ -52,13 +52,10 @@ import (
 	"goforj.dev/search/driver/blevesearch"
 )
 
-// Product models a catalog item; its document ID is supplied separately to Upsert.
+// Product stores catalog fields separately from the document ID.
 type Product struct {
-	Title       string `json:"title"`
-	Description string `json:"description"`
-	Category    string `json:"category"`
-	PriceCents  int64  `json:"price_cents"`
-	InStock     bool   `json:"in_stock"`
+	Title    string `json:"title"`
+	Category string `json:"category"`
 }
 
 // main demonstrates the complete embedded indexing and typed-query lifecycle.
@@ -70,67 +67,34 @@ func main() {
 
 // run indexes a product and prints matching search results.
 func run(ctx context.Context) error {
-	// Use an in-memory index so this example needs no files or search service.
-	driver, err := blevesearch.Open(ctx, blevesearch.Config{Memory: true})
+	products, err := search.Define[Product]("products").
+		Text("title").
+		Keyword("category").
+		Open(ctx, blevesearch.NewMemory)
 	if err != nil {
 		return err
 	}
-	defer driver.Close()
+	defer products.Close()
 
-	// Search descriptive text and expose catalog fields for filtering and sorting.
-	definition := search.Definition{
-		Name: "products",
-		Fields: []search.Field{
-			{Name: "title", Type: search.TextField, Searchable: true},
-			{Name: "description", Type: search.TextField, Searchable: true},
-			{Name: "category", Type: search.KeywordField, Filterable: true},
-			{Name: "price_cents", Type: search.IntegerField, Required: true, Filterable: true, Sortable: true},
-			{Name: "in_stock", Type: search.BooleanField, Filterable: true},
-		},
-	}
-	// Provision the schema explicitly before creating an application handle.
-	if err := driver.CreateIndex(ctx, definition); err != nil {
-		return err
-	}
-	index, err := search.NewIndex(driver, definition)
-	if err != nil {
+	product := Product{Title: "Blue mug", Category: "kitchen"}
+	if err := products.UpsertAndWait(ctx, "mug-1", product); err != nil {
 		return err
 	}
 
-	receipt, err := search.Upsert(ctx, index, "mug-1", Product{
-		Title:       "Blue mug",
-		Description: "Handcrafted ceramic mug with a matte glaze, 350 ml.",
-		Category:    "kitchen",
-		PriceCents:  2495,
-		InStock:     true,
-	})
-	if err != nil {
-		return err
-	}
-	// A receipt acknowledges the write; Wait establishes search visibility.
-	outcome, err := index.Wait(ctx, receipt)
-	if err != nil {
-		return err
-	}
-	if outcome.State != search.OutcomeSucceeded {
-		return outcome.Error
-	}
-
-	// Require both search terms and decode hits directly into the application type.
-	page, err := search.SearchAs[Product](ctx, index, search.Query{Text: "blue mug"})
+	page, err := products.Where("category", "kitchen").Search(ctx, "blue mug")
 	if err != nil {
 		return err
 	}
 	for _, hit := range page.Hits {
 		fmt.Println(hit.ID, hit.Value.Title)
 		// mug-1 Blue mug
-		fmt.Printf("%s | $%.2f | in stock: %t\n", hit.Value.Category, float64(hit.Value.PriceCents)/100, hit.Value.InStock)
-		// kitchen | $24.95 | in stock: true
 	}
 
 	return nil
 }
 ```
+
+If your application already manages an index, use [`search.Typed[Product](index)`](examples/search/main.go). The application still owns the index and closes it.
 <!-- quickstart:embed:end -->
 
 ## Drivers
@@ -275,15 +239,20 @@ Run the quick start from the repository root with Go 1.25 or later.
 go -C examples/quickstart run .
 ```
 
-Replace `quickstart` with another example directory. [Tests](examples/example_test.go) verify each program's output.
+Use `Get(ctx)` to return a page of filtered results or `Search(ctx, text)` to match text as well. You can reuse a selection across pages with `Offset` and `Limit`. For nested filters or custom facet names, pass a `search.Query` to `products.Query(ctx, query)`.
+
+Replace `quickstart` with another example directory. The filtering, facet, highlight, typed search and bulk examples share a [three-product catalog](examples/internal/catalog/catalog.go). [Tests](examples/example_test.go) verify each program's output.
 
 - [Inspect bulk visibility](examples/bulk/main.go) (`bulk`)
+- [Declare a category facet and a required price for sorting](examples/definition/main.go) (`definition`)
+- [Combine alternative categories with a price ceiling](examples/expressions/main.go) (`expressions`)
 - [Count facets before pagination](examples/facets/main.go) (`facets`)
 - [Test an application service](examples/fake/main.go) (`fake`)
 - [Filter and sort results](examples/filters/main.go) (`filters`)
 - [Escape structured highlights](examples/highlights/main.go) (`highlights`)
 - [Index and search a document](examples/quickstart/main.go) (`quickstart`)
-- [Search typed documents](examples/search/main.go) (`search`)
+- [Wait for a previously submitted document to become searchable](examples/receipts/main.go) (`receipts`)
+- [Search an existing index](examples/search/main.go) (`search`)
 - [Construct service drivers](examples/services/main.go) (`services`)
 <!-- examples:embed:end -->
 
@@ -308,15 +277,16 @@ See [development and release notes](docs/development.md) for focused driver test
 
 | Group | Functions |
 | ---: | --- |
-| **Construction** | [Definition](#api-definition) · [NewIndex](#api-newindex) |
-| **Facets** | [TermFacet](#api-termfacet) |
-| **Filters** | [And](#api-and) · [Equal](#api-equal) · [Integer](#api-integer) · [Keyword](#api-keyword) |
-| **Highlights** | [Highlight](#api-highlight) |
-| **Mutations** | [DeleteMutation](#api-deletemutation) · [Index.Bulk](#api-index-bulk) · [Upsert](#api-upsert) |
-| **Queries** | [Index.Search](#api-index-search) · [Query](#api-query) · [SearchAs](#api-searchas) |
-| **Sorting** | [Sort](#api-sort) |
+| **Construction** | [blevesearch.NewMemory](#api-blevesearch-newmemory) · [Define](#api-define) · [Schema.Text](#api-schema-text) · [Schema.Keyword](#api-schema-keyword) · [Schema.Open](#api-schema-open) · [Collection.Close](#api-collection-close) · [Definition](#api-definition) · [NewIndex](#api-newindex) |
+| **Fields** | [Schema.Integer](#api-schema-integer) · [Faceted](#api-faceted) · [Sortable](#api-sortable) · [Definition.Validate](#api-definition-validate) |
+| **Facets** | [Selection.Facet](#api-selection-facet) |
+| **Filters** | [Selection.Where](#api-selection-where) · [Selection.WhereIn](#api-selection-wherein) · [Selection.LessThan](#api-selection-lessthan) · [Selection.Limit](#api-selection-limit) · [Selection.Get](#api-selection-get) |
+| **Highlights** | [Selection.Highlight](#api-selection-highlight) |
+| **Mutations** | [DeleteMutation](#api-deletemutation) · [Index.Bulk](#api-index-bulk) · [TypedIndex.UpsertAndWait](#api-typedindex-upsertandwait) |
+| **Queries** | [Typed](#api-typed) · [Selection.Search](#api-selection-search) · [Index.Search](#api-index-search) · [Query](#api-query) |
+| **Sorting** | [Selection.Asc](#api-selection-asc) |
 | **Testing** | [searchfake.Backend.Calls](#api-searchfake-backend-calls) · [searchfake.Backend.QueueSearch](#api-searchfake-backend-queuesearch) · [searchfake.New](#api-searchfake-new) |
-| **Visibility** | [Index.Wait](#api-index-wait) · [Outcome](#api-outcome) |
+| **Visibility** | [Collection.Index](#api-collection-index) · [Upsert](#api-upsert) · [Index.Wait](#api-index-wait) · [Outcome](#api-outcome) |
 
 Find complete programs and setup in [Runnable examples](#runnable-examples).
 
@@ -324,80 +294,91 @@ Find complete programs and setup in [Runnable examples](#runnable-examples).
 
 <a id="example-quickstart"></a>
 
-### <a id="api-definition"></a>Definition · <a id="api-newindex"></a>NewIndex
+### <a id="api-blevesearch-newmemory"></a>blevesearch.NewMemory · <a id="api-define"></a>Define · <a id="api-schema-text"></a>Schema.Text · <a id="api-schema-keyword"></a>Schema.Keyword · <a id="api-schema-open"></a>Schema.Open · <a id="api-collection-close"></a>Collection.Close
 
 Index and search a document.
 
 ```go
-// Use an in-memory index so this example needs no files or search service.
-driver, err := blevesearch.Open(ctx, blevesearch.Config{Memory: true})
+products, err := search.Define[Product]("products").
+	Text("title").
+	Keyword("category").
+	Open(ctx, blevesearch.NewMemory)
 if err != nil {
 	return err
 }
-defer driver.Close()
+defer products.Close()
 
-// Search descriptive text and expose catalog fields for filtering and sorting.
-definition := search.Definition{
-	Name: "products",
-	Fields: []search.Field{
-		{Name: "title", Type: search.TextField, Searchable: true},
-		{Name: "description", Type: search.TextField, Searchable: true},
-		{Name: "category", Type: search.KeywordField, Filterable: true},
-		{Name: "price_cents", Type: search.IntegerField, Required: true, Filterable: true, Sortable: true},
-		{Name: "in_stock", Type: search.BooleanField, Filterable: true},
-	},
-}
-// Provision the schema explicitly before creating an application handle.
-if err := driver.CreateIndex(ctx, definition); err != nil {
-	return err
-}
-index, err := search.NewIndex(driver, definition)
-if err != nil {
+product := Product{Title: "Blue mug", Category: "kitchen"}
+if err := products.UpsertAndWait(ctx, "mug-1", product); err != nil {
 	return err
 }
 
-receipt, err := search.Upsert(ctx, index, "mug-1", Product{
-	Title:       "Blue mug",
-	Description: "Handcrafted ceramic mug with a matte glaze, 350 ml.",
-	Category:    "kitchen",
-	PriceCents:  2495,
-	InStock:     true,
-})
-if err != nil {
-	return err
-}
-// A receipt acknowledges the write; Wait establishes search visibility.
-outcome, err := index.Wait(ctx, receipt)
-if err != nil {
-	return err
-}
-if outcome.State != search.OutcomeSucceeded {
-	return outcome.Error
-}
-
-// Require both search terms and decode hits directly into the application type.
-page, err := search.SearchAs[Product](ctx, index, search.Query{Text: "blue mug"})
+page, err := products.Where("category", "kitchen").Search(ctx, "blue mug")
 if err != nil {
 	return err
 }
 for _, hit := range page.Hits {
 	fmt.Println(hit.ID, hit.Value.Title)
 	// mug-1 Blue mug
-	fmt.Printf("%s | $%.2f | in stock: %t\n", hit.Value.Category, float64(hit.Value.PriceCents)/100, hit.Value.InStock)
-	// kitchen | $24.95 | in stock: true
 }
+```
+
+<a id="example-fake"></a>
+
+### <a id="api-definition"></a>Definition · <a id="api-newindex"></a>NewIndex
+
+Test an application service.
+
+```go
+backend := searchfake.New()
+backend.QueueSearch(search.Result{Total: search.Total{Value: 3, Relation: search.TotalExact}}, nil)
+index, err := search.NewIndex(backend, search.Definition{
+	Name:   "products",
+	Fields: []search.Field{{Name: "title", Type: search.TextField, Searchable: true}},
+})
+if err != nil {
+	return err
+}
+result, err := index.Search(ctx, search.Query{Text: "mug"})
+if err != nil {
+	return err
+}
+for _, call := range backend.Calls() {
+	fmt.Println(result.Total.Value, call.Kind)
+	// 3 search
+}
+```
+
+## Fields
+
+<a id="example-definition"></a>
+
+### <a id="api-schema-integer"></a>Schema.Integer · <a id="api-faceted"></a>Faceted · <a id="api-sortable"></a>Sortable · <a id="api-definition-validate"></a>Definition.Validate
+
+Declare a category facet and a required price for sorting.
+
+```go
+products := search.Define[map[string]any]("products").
+	Text("title").
+	Keyword("category", search.Faceted).
+	Integer("price", search.Sortable)
+if err := products.Validate(); err != nil {
+	log.Fatal(err)
+}
+fmt.Println("Product schema is valid")
+// Product schema is valid
 ```
 
 ## Facets
 
 <a id="example-facets"></a>
 
-### <a id="api-termfacet"></a>TermFacet
+### <a id="api-selection-facet"></a>Selection.Facet
 
 Count facets before pagination.
 
 ```go
-result, err := index.Search(ctx, search.Query{Limit: 1, Facets: []search.TermFacet{{Name: "categories", Field: "category"}}})
+result, err := products.Facet("category").Limit(1).Get(ctx)
 if err != nil {
 	return err
 }
@@ -415,45 +396,60 @@ for _, facet := range result.Facets {
 
 <a id="example-filters"></a>
 
-### <a id="api-and"></a>And · <a id="api-equal"></a>Equal · <a id="api-integer"></a>Integer · <a id="api-keyword"></a>Keyword
+### <a id="api-selection-where"></a>Selection.Where · <a id="api-selection-lessthan"></a>Selection.LessThan · <a id="api-selection-limit"></a>Selection.Limit · <a id="api-selection-get"></a>Selection.Get
 
 Filter and sort results.
 
 ```go
-category, err := search.Keyword("kitchen")
-if err != nil {
-	return err
-}
-maximum, err := search.Integer(1500)
-if err != nil {
-	return err
-}
-result, err := index.Search(ctx, search.Query{
-	Filter: search.And(search.Equal("category", category), search.LessThan("price", maximum)),
-	Sort:   []search.Sort{{Field: "price", Direction: search.Ascending}},
-	Limit:  1,
-})
+result, err := products.Where("category", "kitchen").
+	LessThan("price", 1500).
+	Asc("price").
+	Limit(1).
+	Get(ctx)
 if err != nil {
 	return err
 }
 for _, hit := range result.Hits {
-	fmt.Println(hit.Document.ID)
+	fmt.Println(hit.ID)
 	// two
 }
 fmt.Println(result.Total.Value)
 // 2
 ```
 
+<a id="example-expressions"></a>
+
+### <a id="api-selection-wherein"></a>Selection.WhereIn
+
+Combine alternative categories with a price ceiling.
+
+```go
+result, err := products.WhereIn("category", "kitchen", "books").
+	LessThan("price", 3000).
+	Asc("price").
+	Limit(1).
+	Get(ctx)
+if err != nil {
+	return err
+}
+for _, hit := range result.Hits {
+	fmt.Println(hit.ID)
+	// two
+}
+fmt.Println(result.Total.Value)
+// 3
+```
+
 ## Highlights
 
 <a id="example-highlights"></a>
 
-### <a id="api-highlight"></a>Highlight
+### <a id="api-selection-highlight"></a>Selection.Highlight
 
 Escape structured highlights.
 
 ```go
-result, err := index.Search(ctx, search.Query{Text: "blue", Highlight: []search.Highlight{{Field: "title"}}})
+result, err := products.Highlight("title").Search(ctx, "blue")
 if err != nil {
 	return err
 }
@@ -511,82 +507,25 @@ for _, item := range outcome.Bulk.Items {
 }
 ```
 
-### <a id="api-upsert"></a>Upsert
+### <a id="api-typedindex-upsertandwait"></a>TypedIndex.UpsertAndWait
 
-Index and search a document.
-
-```go
-// Use an in-memory index so this example needs no files or search service.
-driver, err := blevesearch.Open(ctx, blevesearch.Config{Memory: true})
-if err != nil {
-	return err
-}
-defer driver.Close()
-
-// Search descriptive text and expose catalog fields for filtering and sorting.
-definition := search.Definition{
-	Name: "products",
-	Fields: []search.Field{
-		{Name: "title", Type: search.TextField, Searchable: true},
-		{Name: "description", Type: search.TextField, Searchable: true},
-		{Name: "category", Type: search.KeywordField, Filterable: true},
-		{Name: "price_cents", Type: search.IntegerField, Required: true, Filterable: true, Sortable: true},
-		{Name: "in_stock", Type: search.BooleanField, Filterable: true},
-	},
-}
-// Provision the schema explicitly before creating an application handle.
-if err := driver.CreateIndex(ctx, definition); err != nil {
-	return err
-}
-index, err := search.NewIndex(driver, definition)
-if err != nil {
-	return err
-}
-
-receipt, err := search.Upsert(ctx, index, "mug-1", Product{
-	Title:       "Blue mug",
-	Description: "Handcrafted ceramic mug with a matte glaze, 350 ml.",
-	Category:    "kitchen",
-	PriceCents:  2495,
-	InStock:     true,
-})
-if err != nil {
-	return err
-}
-// A receipt acknowledges the write; Wait establishes search visibility.
-outcome, err := index.Wait(ctx, receipt)
-if err != nil {
-	return err
-}
-if outcome.State != search.OutcomeSucceeded {
-	return outcome.Error
-}
-
-// Require both search terms and decode hits directly into the application type.
-page, err := search.SearchAs[Product](ctx, index, search.Query{Text: "blue mug"})
-if err != nil {
-	return err
-}
-for _, hit := range page.Hits {
-	fmt.Println(hit.ID, hit.Value.Title)
-	// mug-1 Blue mug
-	fmt.Printf("%s | $%.2f | in stock: %t\n", hit.Value.Category, float64(hit.Value.PriceCents)/100, hit.Value.InStock)
-	// kitchen | $24.95 | in stock: true
-}
-```
+See [Index and search a document](#example-quickstart).
 
 ## Queries
 
+### <a id="api-selection-search"></a>Selection.Search
+
+See [Index and search a document](#example-quickstart).
+
 <a id="example-search"></a>
 
-### <a id="api-query"></a>Query · <a id="api-searchas"></a>SearchAs
+### <a id="api-typed"></a>Typed
 
-Search typed documents.
+Search an existing index.
 
 ```go
-page, err := search.SearchAs[struct {
-	Title string `json:"title"`
-}](ctx, index, search.Query{Text: "blue mug"})
+products := search.Typed[catalog.Product](index)
+page, err := products.Search(ctx, "blue mug")
 if err != nil {
 	return err
 }
@@ -598,139 +537,36 @@ fmt.Println(page.Total.Value)
 // 1
 ```
 
-### <a id="api-index-search"></a>Index.Search
+### <a id="api-index-search"></a>Index.Search · <a id="api-query"></a>Query
 
-Filter and sort results.
-
-```go
-category, err := search.Keyword("kitchen")
-if err != nil {
-	return err
-}
-maximum, err := search.Integer(1500)
-if err != nil {
-	return err
-}
-result, err := index.Search(ctx, search.Query{
-	Filter: search.And(search.Equal("category", category), search.LessThan("price", maximum)),
-	Sort:   []search.Sort{{Field: "price", Direction: search.Ascending}},
-	Limit:  1,
-})
-if err != nil {
-	return err
-}
-for _, hit := range result.Hits {
-	fmt.Println(hit.Document.ID)
-	// two
-}
-fmt.Println(result.Total.Value)
-// 2
-```
+See [Test an application service](#example-fake).
 
 ## Sorting
 
-### <a id="api-sort"></a>Sort
+### <a id="api-selection-asc"></a>Selection.Asc
 
-Filter and sort results.
-
-```go
-category, err := search.Keyword("kitchen")
-if err != nil {
-	return err
-}
-maximum, err := search.Integer(1500)
-if err != nil {
-	return err
-}
-result, err := index.Search(ctx, search.Query{
-	Filter: search.And(search.Equal("category", category), search.LessThan("price", maximum)),
-	Sort:   []search.Sort{{Field: "price", Direction: search.Ascending}},
-	Limit:  1,
-})
-if err != nil {
-	return err
-}
-for _, hit := range result.Hits {
-	fmt.Println(hit.Document.ID)
-	// two
-}
-fmt.Println(result.Total.Value)
-// 2
-```
+See [Filter and sort results](#example-filters).
 
 ## Testing
 
-<a id="example-fake"></a>
-
 ### <a id="api-searchfake-backend-calls"></a>searchfake.Backend.Calls · <a id="api-searchfake-backend-queuesearch"></a>searchfake.Backend.QueueSearch · <a id="api-searchfake-new"></a>searchfake.New
 
-Test an application service.
-
-```go
-backend := searchfake.New()
-backend.QueueSearch(search.Result{Total: search.Total{Value: 3, Relation: search.TotalExact}}, nil)
-index, err := search.NewIndex(backend, search.Definition{
-	Name:   "products",
-	Fields: []search.Field{{Name: "title", Type: search.TextField, Searchable: true}},
-})
-if err != nil {
-	return err
-}
-result, err := index.Search(ctx, search.Query{Text: "mug"})
-if err != nil {
-	return err
-}
-for _, call := range backend.Calls() {
-	fmt.Println(result.Total.Value, call.Kind)
-	// 3 search
-}
-```
+See [Test an application service](#example-fake).
 
 ## Visibility
 
-### <a id="api-index-wait"></a>Index.Wait · <a id="api-outcome"></a>Outcome
+<a id="example-receipts"></a>
 
-Index and search a document.
+### <a id="api-collection-index"></a>Collection.Index · <a id="api-upsert"></a>Upsert · <a id="api-index-wait"></a>Index.Wait · <a id="api-outcome"></a>Outcome
+
+Wait for a previously submitted document to become searchable.
 
 ```go
-// Use an in-memory index so this example needs no files or search service.
-driver, err := blevesearch.Open(ctx, blevesearch.Config{Memory: true})
+index := products.Index()
+receipt, err := search.Upsert(ctx, index, "mug-1", map[string]string{"title": "Blue mug"})
 if err != nil {
 	return err
 }
-defer driver.Close()
-
-// Search descriptive text and expose catalog fields for filtering and sorting.
-definition := search.Definition{
-	Name: "products",
-	Fields: []search.Field{
-		{Name: "title", Type: search.TextField, Searchable: true},
-		{Name: "description", Type: search.TextField, Searchable: true},
-		{Name: "category", Type: search.KeywordField, Filterable: true},
-		{Name: "price_cents", Type: search.IntegerField, Required: true, Filterable: true, Sortable: true},
-		{Name: "in_stock", Type: search.BooleanField, Filterable: true},
-	},
-}
-// Provision the schema explicitly before creating an application handle.
-if err := driver.CreateIndex(ctx, definition); err != nil {
-	return err
-}
-index, err := search.NewIndex(driver, definition)
-if err != nil {
-	return err
-}
-
-receipt, err := search.Upsert(ctx, index, "mug-1", Product{
-	Title:       "Blue mug",
-	Description: "Handcrafted ceramic mug with a matte glaze, 350 ml.",
-	Category:    "kitchen",
-	PriceCents:  2495,
-	InStock:     true,
-})
-if err != nil {
-	return err
-}
-// A receipt acknowledges the write; Wait establishes search visibility.
 outcome, err := index.Wait(ctx, receipt)
 if err != nil {
 	return err
@@ -738,17 +574,7 @@ if err != nil {
 if outcome.State != search.OutcomeSucceeded {
 	return outcome.Error
 }
-
-// Require both search terms and decode hits directly into the application type.
-page, err := search.SearchAs[Product](ctx, index, search.Query{Text: "blue mug"})
-if err != nil {
-	return err
-}
-for _, hit := range page.Hits {
-	fmt.Println(hit.ID, hit.Value.Title)
-	// mug-1 Blue mug
-	fmt.Printf("%s | $%.2f | in stock: %t\n", hit.Value.Category, float64(hit.Value.PriceCents)/100, hit.Value.InStock)
-	// kitchen | $24.95 | in stock: true
-}
+fmt.Println("Blue mug is searchable")
+// Blue mug is searchable
 ```
 <!-- api:embed:end -->

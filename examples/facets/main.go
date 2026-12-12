@@ -7,12 +7,12 @@ import (
 	"log"
 
 	"goforj.dev/search"
-	"goforj.dev/search/driver/blevesearch"
+	"goforj.dev/search/examples/internal/catalog"
 )
 
 // main demonstrates count facets before pagination.
 // @readme Count facets before pagination
-// @api search.TermFacet search.FacetResult search.Bucket search.Value.Keyword
+// @api search.Selection.Facet search.FacetResult search.Bucket search.Value.Keyword
 func main() {
 	if err := run(context.Background()); err != nil {
 		log.Fatal(err)
@@ -21,54 +21,15 @@ func main() {
 
 // run counts products in each category before applying the page limit.
 func run(ctx context.Context) error {
-	driver, err := blevesearch.Open(ctx, blevesearch.Config{Memory: true})
+	index, closeIndex, err := catalog.Open(ctx)
 	if err != nil {
 		return err
 	}
-	defer driver.Close()
-	definition := search.Definition{
-		Name: "products",
-		Fields: []search.Field{
-			{Name: "title", Type: search.TextField, Searchable: true},
-			{Name: "category", Type: search.KeywordField, Filterable: true, Facetable: true},
-			{Name: "price", Type: search.IntegerField, Required: true, Sortable: true, Filterable: true},
-		},
-	}
-	if err := driver.CreateIndex(ctx, definition); err != nil {
-		return err
-	}
-	index, err := search.NewIndex(driver, definition)
-	if err != nil {
-		return err
-	}
-	for _, product := range []struct {
-		ID, Title, Category string
-		Price               int
-	}{
-		{"one", "Blue mug", "kitchen", 1200},
-		{"two", "Red mug", "kitchen", 900},
-		{"three", "Go guide", "books", 2500},
-	} {
-		value := struct {
-			Title    string `json:"title"`
-			Category string `json:"category"`
-			Price    int    `json:"price"`
-		}{product.Title, product.Category, product.Price}
-		receipt, err := search.Upsert(ctx, index, search.DocumentID(product.ID), value)
-		if err != nil {
-			return err
-		}
-		outcome, err := index.Wait(ctx, receipt)
-		if err != nil {
-			return err
-		}
-		if outcome.State != search.OutcomeSucceeded {
-			return outcome.Error
-		}
-	}
+	defer closeIndex()
 
+	products := search.Typed[catalog.Product](index)
 	// snippet:start
-	result, err := index.Search(ctx, search.Query{Limit: 1, Facets: []search.TermFacet{{Name: "categories", Field: "category"}}})
+	result, err := products.Facet("category").Limit(1).Get(ctx)
 	if err != nil {
 		return err
 	}

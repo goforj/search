@@ -11,21 +11,39 @@ import (
 	"goforj.dev/search/internal/driverutil"
 )
 
+// NewMemory creates an isolated, empty index and returns its close function.
+// Call the close function after the last search or write to release the index.
+// @group Construction
+func NewMemory(ctx context.Context, def search.Definition) (*search.Index, func() error, error) {
+	d := &Driver{cfg: Config{Memory: true}}
+	index, err := d.createIndex(ctx, def)
+	if err != nil {
+		return nil, nil, err
+	}
+	return index, d.Close, nil
+}
+
 // CreateIndex creates only an absent index; existing schema must match exactly.
 // @group Definitions
 func (d *Driver) CreateIndex(ctx context.Context, def search.Definition) error {
+	_, err := d.createIndex(ctx, def)
+	return err
+}
+
+// createIndex reuses the validated handle when provisioning an in-memory index.
+func (d *Driver) createIndex(ctx context.Context, def search.Definition) (*search.Index, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if err := d.check(ctx); err != nil {
-		return err
+		return nil, err
 	}
 	i, err := search.NewIndex(d, def)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	def = i.Definition()
 	if d.index != nil {
-		return d.validate(def)
+		return i, d.validate(def)
 	}
 	m := indexMapping(def)
 	if d.cfg.Memory {
@@ -34,10 +52,10 @@ func (d *Driver) CreateIndex(ctx context.Context, def search.Definition) error {
 		d.index, err = bleve.New(d.cfg.Path, m)
 	}
 	if err != nil {
-		return search.ErrUnavailable
+		return nil, search.ErrUnavailable
 	}
 	fp, _ := def.Fingerprint()
-	return d.initialize(fp)
+	return i, d.initialize(fp)
 }
 
 // initialize closes a newly created index if its ownership metadata cannot be committed.
