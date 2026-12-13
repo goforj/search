@@ -1,6 +1,7 @@
 package search
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -60,6 +61,89 @@ type Definition struct {
 	Fields            []Field
 	DefaultSearchable []FieldName
 	DefaultSort       []Sort
+}
+
+// Schema binds the document type to an index definition before a driver opens it.
+type Schema[T any] struct {
+	Definition
+}
+
+// Define starts a schema for documents of type T.
+// @group Definitions
+func Define[T any](name IndexName) Schema[T] {
+	return Schema[T]{Definition: Definition{Name: name}}
+}
+
+// Collection owns the driver resources opened by Schema.Open.
+type Collection[T any] struct {
+	TypedIndex[T]
+	closeIndex func() error
+}
+
+// Open passes the definition to a driver constructor. Call Close when finished.
+// @group Construction
+func (s Schema[T]) Open(ctx context.Context, open func(context.Context, Definition) (*Index, func() error, error)) (*Collection[T], error) {
+	index, closeIndex, err := open(ctx, s.Definition)
+	if err != nil {
+		return nil, err
+	}
+	return &Collection[T]{TypedIndex: Typed[T](index), closeIndex: closeIndex}, nil
+}
+
+// Index returns the underlying index for receipt recovery and bulk operations.
+// The collection retains ownership of its driver.
+// @group Construction
+func (c *Collection[T]) Index() *Index {
+	return c.index
+}
+
+// Close releases the collection's driver resources.
+// @group Construction
+func (c *Collection[T]) Close() error {
+	return c.closeIndex()
+}
+
+// Text adds a searchable full-text field.
+// @group Definitions
+func (d Schema[T]) Text(name FieldName) Schema[T] {
+	return d.addField(Field{Name: name, Type: TextField, Searchable: true})
+}
+
+// Keyword adds a filterable exact string field.
+// @group Definitions
+func (d Schema[T]) Keyword(name FieldName, options ...FieldOption) Schema[T] {
+	return d.addField(Field{Name: name, Type: KeywordField, Filterable: true}, options...)
+}
+
+// Integer adds a filterable integer field.
+// @group Definitions
+func (d Schema[T]) Integer(name FieldName, options ...FieldOption) Schema[T] {
+	return d.addField(Field{Name: name, Type: IntegerField, Filterable: true}, options...)
+}
+
+// FieldOption enables an additional capability on a declared field.
+type FieldOption func(*Field)
+
+// Faceted enables term counts on a keyword field.
+// @group Definitions
+func Faceted(field *Field) {
+	field.Facetable = true
+}
+
+// Sortable requires every document to supply a value for this sort key.
+// @group Definitions
+func Sortable(field *Field) {
+	field.Required = true
+	field.Sortable = true
+}
+
+// addField isolates declarations derived from a common base with spare slice capacity.
+func (d Schema[T]) addField(field Field, options ...FieldOption) Schema[T] {
+	for _, configure := range options {
+		configure(&field)
+	}
+	d.Fields = append(slices.Clip(d.Fields), field)
+	return d
 }
 
 // Validate checks a definition with conservative default limits.

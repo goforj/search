@@ -41,7 +41,8 @@ func run() error {
 	usage.WriteString("## Runnable examples\n\n")
 	usage.WriteString("Run the quick start from the repository root with Go 1.25 or later.\n\n")
 	usage.WriteString("```sh\ngo -C examples/quickstart run .\n```\n\n")
-	usage.WriteString("Replace `quickstart` with another example directory. [Tests](examples/example_test.go) verify each program's output.\n\n")
+	usage.WriteString("Use `Get(ctx)` to return a page of filtered results or `Search(ctx, text)` to match text as well. You can reuse a selection across pages with `Offset` and `Limit`. For nested filters or custom facet names, pass a `search.Query` to `products.Query(ctx, query)`.\n\n")
+	usage.WriteString("Replace `quickstart` with another example directory. The filtering, facet, highlight, typed search and bulk examples share a [three-product catalog](examples/internal/catalog/catalog.go). [Tests](examples/example_test.go) verify each program's output.\n\n")
 	for _, example := range examples {
 		fmt.Fprintf(&usage, "- [%s](examples/%s/main.go) (`%s`)\n", example.Title, example.Name, example.Name)
 	}
@@ -110,7 +111,7 @@ func quickStartMarkdown(examples []gen.Example) (string, error) {
 				return "", fmt.Errorf("format quickstart: %w", err)
 			}
 			program := string(formatted)
-			return "## Quick Start\n\nIndex and search typed documents with an embedded Bleve index:\n\n```go\n" + program + "```\n", nil
+			return "## Quick Start\n\nThis example opens an in-memory Bleve index. Use the returned collection to write and search products, then call `Close` to release the index.\n\n```go\n" + program + "```\n\nIf your application already manages an index, use [`search.Typed[Product](index)`](examples/search/main.go). The application still owns the index and closes it.\n", nil
 		}
 	}
 	return "", fmt.Errorf("missing executable quickstart example")
@@ -125,15 +126,16 @@ type apiEntry struct {
 
 // applicationAPI keeps the README centered on the operations application services call.
 var applicationAPI = []apiEntry{
-	{"Construction", []string{"search.Definition", "search.NewIndex"}, []string{"quickstart"}},
-	{"Facets", []string{"search.TermFacet"}, []string{"facets"}},
-	{"Filters", []string{"search.And", "search.Equal", "search.Integer", "search.Keyword"}, []string{"filters"}},
-	{"Highlights", []string{"search.Highlight"}, []string{"highlights"}},
-	{"Mutations", []string{"search.DeleteMutation", "search.Index.Bulk", "search.Upsert"}, []string{"bulk", "quickstart"}},
-	{"Queries", []string{"search.Index.Search", "search.Query", "search.SearchAs"}, []string{"search", "filters"}},
-	{"Sorting", []string{"search.Sort"}, []string{"filters"}},
+	{"Construction", []string{"blevesearch.NewMemory", "search.Define", "search.Schema.Text", "search.Schema.Keyword", "search.Schema.Open", "search.Collection.Close", "search.Definition", "search.NewIndex"}, []string{"quickstart", "fake"}},
+	{"Fields", []string{"search.Schema.Integer", "search.Faceted", "search.Sortable", "search.Definition.Validate"}, []string{"definition"}},
+	{"Facets", []string{"search.Selection.Facet"}, []string{"facets"}},
+	{"Filters", []string{"search.Selection.Where", "search.Selection.WhereIn", "search.Selection.LessThan", "search.Selection.Limit", "search.Selection.Get"}, []string{"filters", "quickstart", "expressions"}},
+	{"Highlights", []string{"search.Selection.Highlight"}, []string{"highlights"}},
+	{"Mutations", []string{"search.DeleteMutation", "search.Index.Bulk", "search.TypedIndex.UpsertAndWait"}, []string{"bulk", "quickstart"}},
+	{"Queries", []string{"search.Typed", "search.Selection.Search", "search.Index.Search", "search.Query"}, []string{"quickstart", "search", "fake"}},
+	{"Sorting", []string{"search.Selection.Asc"}, []string{"filters", "expressions"}},
 	{"Testing", []string{"searchfake.Backend.Calls", "searchfake.Backend.QueueSearch", "searchfake.New"}, []string{"fake"}},
-	{"Visibility", []string{"search.Index.Wait", "search.Outcome"}, []string{"quickstart", "bulk"}},
+	{"Visibility", []string{"search.Collection.Index", "search.Upsert", "search.Index.Wait", "search.Outcome"}, []string{"receipts"}},
 }
 
 // apiMarkdown projects the curated application categories while retaining tested example navigation.
@@ -207,10 +209,12 @@ func apiMarkdownFor(symbols []gen.Symbol, examples []gen.Example, entries []apiE
 				continue
 			}
 			example := byExample[exampleName]
-			if !anchored[exampleName] {
-				fmt.Fprintf(&usage, "\n<a id=\"example-%s\"></a>\n", exampleName)
-				anchored[exampleName] = true
+			if anchored[exampleName] {
+				fmt.Fprintf(&usage, "\n### %s\n\nSee [%s](#example-%s).\n", strings.Join(headings, " · "), example.Title, exampleName)
+				continue
 			}
+			fmt.Fprintf(&usage, "\n<a id=\"example-%s\"></a>\n", exampleName)
+			anchored[exampleName] = true
 			fmt.Fprintf(&usage, "\n### %s\n\n%s.\n\n```go\n%s```\n", strings.Join(headings, " · "), example.Title, example.Snippet)
 		}
 	}

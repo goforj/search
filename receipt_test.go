@@ -325,3 +325,73 @@ func TestRecoveredBulkStillChecksIdentity(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// TestUpsertAndWait distinguishes rejected submissions, failed writes and uncertain visibility.
+func TestUpsertAndWait(t *testing.T) {
+	ctx := context.Background()
+	for _, tc := range []struct {
+		name    string
+		backend search.Backend
+		want    error
+		unknown bool
+	}{
+		{"visible", searchfake.New(), nil, false},
+		{"submission", uncertainBackend{searchfake.New()}, search.ErrOutcomeUnknown, true},
+		{"failed", outcomeBackend{Backend: searchfake.New(), outcome: search.Outcome{State: search.OutcomeFailed}}, search.ErrMutationFailed, false},
+		{"unknown", outcomeBackend{Backend: searchfake.New(), outcome: search.Outcome{State: search.OutcomeUnknown, Error: search.ErrReceiptExpired}}, search.ErrReceiptExpired, true},
+		{"canceled wait", outcomeBackend{Backend: searchfake.New(), err: context.Canceled}, context.Canceled, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			index, err := search.NewIndex(tc.backend, minimalDefinition())
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = search.UpsertAndWait(ctx, index, "one", map[string]string{"title": "red"})
+			if !errors.Is(err, tc.want) || errors.Is(err, search.ErrOutcomeUnknown) != tc.unknown {
+				t.Fatal(err)
+			}
+			if tc.unknown {
+				var unknown *search.UnknownOutcomeError
+				if !errors.As(err, &unknown) {
+					t.Fatal(err)
+				}
+				r, ok := unknown.Receipt()
+				if !ok {
+					t.Fatal("missing recovery receipt")
+				}
+				if _, err := index.Wait(ctx, r); errors.Is(err, search.ErrInvalidReceipt) {
+					t.Fatal(err)
+				}
+			}
+			if err := search.UpsertAndWait(ctx, index, "one", make(chan int)); !errors.Is(err, search.ErrInvalidDocument) {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+// TestCollectionRecovery verifies that callers can resume an uncertain write without resubmitting it.
+func TestCollectionRecovery(t *testing.T) {
+	ctx := context.Background()
+	items, err := search.Define[map[string]string]("items").Text("title").Open(ctx, func(_ context.Context, def search.Definition) (*search.Index, func() error, error) {
+		index, err := search.NewIndex(uncertainBackend{Backend: searchfake.New()}, def)
+		return index, func() error { return nil }, err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer items.Close()
+	err = items.UpsertAndWait(ctx, "one", map[string]string{"title": "red"})
+	var unknown *search.UnknownOutcomeError
+	if !errors.As(err, &unknown) {
+		t.Fatal(err)
+	}
+	receipt, ok := unknown.Receipt()
+	if !ok {
+		t.Fatal("missing recovery receipt")
+	}
+	outcome, err := items.Index().Wait(ctx, receipt)
+	if err != nil || outcome.State != search.OutcomeSucceeded {
+		t.Fatal(outcome, err)
+	}
+}

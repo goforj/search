@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"strconv"
 	"strings"
@@ -14,6 +15,32 @@ import (
 type Document struct {
 	ID   DocumentID
 	Body json.RawMessage
+}
+
+// TypedIndex binds a document type to an existing index. The caller retains
+// ownership of the underlying backend and its lifetime.
+type TypedIndex[T any] struct {
+	Selection[T]
+}
+
+// Typed uses T for both writes and decoded hits without reopening the index.
+// @group Documents
+func Typed[T any](index *Index) TypedIndex[T] {
+	return TypedIndex[T]{Selection: Selection[T]{index: index}}
+}
+
+// UpsertAndWait replaces a document and waits for search visibility.
+// Recover an uncertain write's receipt with errors.As and *UnknownOutcomeError.
+// For an opened collection, pass the receipt to collection.Index().Wait.
+// @group Documents
+func (i TypedIndex[T]) UpsertAndWait(ctx context.Context, id DocumentID, value T) error {
+	return UpsertAndWait(ctx, i.index, id, value)
+}
+
+// Query decodes a complete query into the same document type used for writes.
+// @group Queries
+func (i TypedIndex[T]) Query(ctx context.Context, q Query) (Page[T], error) {
+	return SearchAs[T](ctx, i.index, q)
 }
 
 // Encode marshals a typed value into a validated JSON object.
@@ -53,6 +80,26 @@ func Upsert[T any](ctx context.Context, index *Index, id DocumentID, value T) (R
 		return Receipt{}, ErrInvalidDocument
 	}
 	return index.Upsert(ctx, Document{ID: id, Body: body})
+}
+
+// UpsertAndWait replaces a document and waits until the write is visible to search.
+// If visibility cannot be confirmed after acceptance, use errors.As to recover
+// an *UnknownOutcomeError and its receipt before deciding whether to retry.
+// Use Upsert and Index.Wait separately to control when the wait starts.
+// @group Documents
+func UpsertAndWait[T any](ctx context.Context, index *Index, id DocumentID, value T) error {
+	receipt, err := Upsert(ctx, index, id, value)
+	if err != nil {
+		return err
+	}
+	outcome, err := index.Wait(ctx, receipt)
+	if err != nil {
+		return errors.Join(NewUnknownOutcomeError(receipt), err)
+	}
+	if outcome.State == OutcomeUnknown {
+		return errors.Join(NewUnknownOutcomeError(receipt), outcome.Error)
+	}
+	return outcome.Error
 }
 
 // SearchAs decodes every hit and preserves its separate identity and metadata.

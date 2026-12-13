@@ -306,3 +306,36 @@ func TestPointerDepthRejectsBeforeSplit(t *testing.T) {
 		t.Fatalf("rejected pointer caused %.0f allocations", allocations)
 	}
 }
+
+// TestDefinePreservesSchema checks that shorthand declarations reopen the same indexes.
+func TestDefinePreservesSchema(t *testing.T) {
+	base := Define[struct{}]("products").Text("title")
+	base.Fields = append(base.Fields, Field{})[:1]
+	got := base.Keyword("category", Faceted).Integer("price", Sortable)
+	other := base.Integer("stock")
+	if other.Fields[1].Name != "stock" || len(base.Fields) != 1 {
+		t.Fatal("derived definition changed its base")
+	}
+	want := Definition{Name: "products", Fields: []Field{
+		{Name: "title", Type: TextField, Searchable: true},
+		{Name: "category", Type: KeywordField, Filterable: true, Facetable: true},
+		{Name: "price", Type: IntegerField, Filterable: true, Required: true, Sortable: true},
+	}}
+	expected, err := want.Fingerprint()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if actual, err := got.Fingerprint(); err != nil || actual != expected {
+		t.Fatal(actual, expected, err)
+	}
+	for _, invalid := range []Schema[struct{}]{
+		Define[struct{}]("products"),
+		base.Text("title"),
+		base.Keyword(""),
+		base.Integer("price", Faceted),
+	} {
+		if err := invalid.Validate(); !errors.Is(err, ErrInvalidDefinition) {
+			t.Fatal(invalid, err)
+		}
+	}
+}

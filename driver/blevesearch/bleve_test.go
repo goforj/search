@@ -154,3 +154,27 @@ func TestOpenAndProvisionFailures(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// TestNewMemory checks ownership and startup errors without a persistent index.
+func TestNewMemory(t *testing.T) {
+	ctx := context.Background()
+	def := searchtest.Definition()
+	index, closeIndex, err := blevesearch.NewMemory(ctx, def)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := closeIndex(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := index.Search(ctx, search.Query{}); !errors.Is(err, search.ErrClosed) {
+		t.Fatal(err)
+	}
+	canceled, cancel := context.WithCancel(ctx)
+	cancel()
+	if i, closeFn, err := blevesearch.NewMemory(canceled, def); !errors.Is(err, context.Canceled) || i != nil || closeFn != nil {
+		t.Fatal(err)
+	}
+	if i, closeFn, err := blevesearch.NewMemory(ctx, search.Definition{}); !errors.Is(err, search.ErrInvalidDefinition) || i != nil || closeFn != nil {
+		t.Fatal(err)
+	}
+}

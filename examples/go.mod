@@ -3,8 +3,8 @@ module goforj.dev/search/examples
 go 1.25.0
 
 require (
-	goforj.dev/search v0.2.0
-	goforj.dev/search/driver/blevesearch v0.2.0
+	goforj.dev/search v0.3.0
+	goforj.dev/search/driver/blevesearch v0.3.0
 )
 
 require (

@@ -7,8 +7,8 @@ require (
 	github.com/jackc/pgx/v5 v5.12.0
 	github.com/mattn/go-sqlite3 v1.14.53
 	github.com/testcontainers/testcontainers-go v0.39.0
-	goforj.dev/search v0.2.0
-	goforj.dev/search/driver/blevesearch v0.2.0
+	goforj.dev/search v0.3.0
+	goforj.dev/search/driver/blevesearch v0.3.0
 )
 
 require (

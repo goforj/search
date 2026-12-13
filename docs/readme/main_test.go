@@ -104,7 +104,10 @@ func TestApplicationAPIStaysFocused(t *testing.T) {
 			}
 		}
 	}
-	for _, name := range []string{"NewIndex", "Upsert", "SearchAs", "Index.Bulk", "Index.Wait", "searchfake.New"} {
+	if strings.Count(markdown, "products.UpsertAndWait(ctx,") != 1 || !strings.Contains(markdown, "](#example-quickstart)") {
+		t.Fatal("shared indexing example must be shown once and linked from other groups")
+	}
+	for _, name := range []string{"Define", "Schema.Text", "Schema.Keyword", "Schema.Open", "Selection.Search", "Selection.Get", "Faceted", "Sortable", "NewIndex", "Upsert", "TypedIndex.UpsertAndWait", "Selection.WhereIn", "Selection.Highlight", "Selection.Facet", "Typed", "Index.Bulk", "Index.Wait", "searchfake.New"} {
 		if !strings.Contains(index, "["+name+"]") {
 			t.Fatal("missing application operation", name)
 		}

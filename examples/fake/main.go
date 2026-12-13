@@ -12,7 +12,7 @@ import (
 
 // main demonstrates application testing with an explicitly scripted backend.
 // @readme Test an application service
-// @api searchfake.New searchfake.Backend.QueueSearch searchfake.Backend.Calls search.Result search.Total search.TotalExact
+// @api search.Query search.Index.Search search.Definition search.NewIndex searchfake.New searchfake.Backend.QueueSearch searchfake.Backend.Calls search.Result search.Total search.TotalExact
 func main() {
 	if err := run(context.Background()); err != nil {
 		log.Fatal(err)
