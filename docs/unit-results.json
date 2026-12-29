@@ -1,5 +1,5 @@
 {
-  "executed_tests": 1038,
+  "executed_tests": 1039,
   "tests": [
     "goforj.dev/search/FuzzDocumentValidation",
     "goforj.dev/search/FuzzDocumentValidation/seed#0",
@@ -7,6 +7,7 @@
     "goforj.dev/search/FuzzDocumentValidation/seed#2",
     "goforj.dev/search/FuzzDocumentValidation/seed#3",
     "goforj.dev/search/TestAsyncObserverBoundedFIFO",
+    "goforj.dev/search/TestBatchSuccessCannotOverrideRejection",
     "goforj.dev/search/TestBulkOutcomeIntegrity",
     "goforj.dev/search/TestBulkOutcomeIntegrity/foreign-id",
     "goforj.dev/search/TestBulkOutcomeIntegrity/inconsistent-success",

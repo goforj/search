@@ -395,3 +395,45 @@ func TestCollectionRecovery(t *testing.T) {
 		t.Fatal(outcome, err)
 	}
 }
+
+// rejectedBatchBackend reports one rejected item alongside an accepted item.
+type rejectedBatchBackend struct{ outcomeBackend }
+
+func (b rejectedBatchBackend) Bulk(ctx context.Context, def search.Definition, ms []search.Mutation) (search.BulkResult, error) {
+	batch, err := b.Backend.Bulk(ctx, def, ms)
+	if err != nil {
+		return search.BulkResult{}, err
+	}
+	batch.Precision = search.BatchOnly
+	batch.Items[0].Status = search.ItemRejected
+	batch.Items[0].Error = search.ErrInvalidDocument
+	return batch, nil
+}
+
+// TestBatchSuccessCannotOverrideRejection ensures a contradictory success is
+// never cached, while allowing a later, consistent terminal response.
+func TestBatchSuccessCannotOverrideRejection(t *testing.T) {
+	ctx := t.Context()
+	bulk := &search.BulkOutcome{Precision: search.BatchOnly, Items: []search.ItemResult{
+		{ID: "one", Status: search.ItemRejected, Error: search.ErrInvalidDocument},
+		{Position: 1, ID: "two", Status: search.ItemUnknown},
+	}}
+	backend := &rejectedBatchBackend{outcomeBackend{Backend: searchfake.New(), outcome: search.Outcome{State: search.OutcomeSucceeded, Bulk: bulk}}}
+	index, err := search.NewIndex(backend, minimalDefinition())
+	if err != nil {
+		t.Fatal(err)
+	}
+	one, _ := search.DeleteMutation("one")
+	two, _ := search.DeleteMutation("two")
+	batch, err := index.Bulk(ctx, []search.Mutation{one, two})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if outcome, err := index.Wait(ctx, batch.Receipt); !errors.Is(err, search.ErrUnavailable) {
+		t.Fatalf("rejected write reported as %s, err=%v", outcome.State, err)
+	}
+	backend.outcome.State = search.OutcomeFailed
+	if outcome, err := index.Wait(ctx, batch.Receipt); err != nil || outcome.State != search.OutcomeFailed || !outcome.VisibleAt.IsZero() {
+		t.Fatalf("expected corrected failure, got %+v, %v", outcome, err)
+	}
+}
