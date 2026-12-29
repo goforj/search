@@ -364,7 +364,7 @@ func validBulkOutcome(outcome Outcome, submitted []ItemResult) bool {
 			}
 		case ItemUnknown:
 		case ItemRejected:
-			if submitted[position].Status != ItemRejected {
+			if submitted[position].Status != ItemRejected || outcome.State == OutcomeSucceeded {
 				return false
 			}
 		default:
